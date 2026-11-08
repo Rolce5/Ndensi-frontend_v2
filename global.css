@@ -1,0 +1,29 @@
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+
+@import 'nativewind/theme';
+
+@theme {
+  --color-leaf: #1f7a4d;
+  --color-leaf-deep: #0f3d2a;
+  --color-leaf-soft: #e4f2ea;
+  --color-aqua: #0e6ba8;
+  --color-aqua-deep: #084468;
+  --color-aqua-soft: #e1f0fa;
+  --color-gold: #d9a21b;
+  --color-gold-soft: #fbf1d4;
+  --color-ink: #12261c;
+  --color-mute: #5b6b62;
+  --color-line: #e2e8e3;
+  --color-paper: #f6f8f5;
+  --color-ok: #1b7a43;
+  --color-warn: #a96a05;
+  --color-warn-soft: #fdf0d8;
+  --color-bad: #b83227;
+  --color-bad-soft: #fbe6e3;
+
+  --font-heading: 'Poppins', sans-serif;
+  --font-head: 'Poppins', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}

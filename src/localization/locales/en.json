@@ -1,0 +1,45 @@
+{
+   "entry": {
+    "headline": "Water and waste, handled together.",
+    "description": "Connecting communities, protecting resources, empowering tomorrow.",
+    "chooseLanguage": "Choose your language",
+    "getStarted": "Get started",
+    "alreadyHaveAccount": "I already have an account"
+  },
+  "common": {
+    "welcome": "Welcome",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "save": "Save",
+    "submit": "Submit",
+    "loading": "Loading...",
+    "retry": "Try again",
+    "search": "Search",
+    "logout": "Sign out"
+  },
+  "auth": {
+    "login": "Sign in",
+    "phoneNumber": "Phone number",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "loginSuccess": "You have signed in successfully",
+    "loginFailed": "Unable to sign in. Please try again."
+  },
+  "navigation": {
+    "home": "Home",
+    "market": "Market",
+    "activity": "Activity",
+    "notifications": "Notifications",
+    "profile": "Profile"
+  },
+  "water": {
+    "title": "Water",
+    "orderWater": "Order water",
+    "findSuppliers": "Find water suppliers"
+  },
+  "waste": {
+    "title": "Waste",
+    "manageWaste": "Manage waste",
+    "findRecyclers": "Find recyclers"
+  }
+}

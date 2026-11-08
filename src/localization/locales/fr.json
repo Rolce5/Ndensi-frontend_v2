@@ -1,0 +1,38 @@
+{
+  "common": {
+    "welcome": "Bienvenue",
+    "continue": "Continuer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "submit": "Soumettre",
+    "loading": "Chargement...",
+    "retry": "Réessayer",
+    "search": "Rechercher",
+    "logout": "Se déconnecter"
+  },
+  "auth": {
+    "login": "Se connecter",
+    "phoneNumber": "Numéro de téléphone",
+    "password": "Mot de passe",
+    "forgotPassword": "Mot de passe oublié ?",
+    "loginSuccess": "Vous êtes connecté avec succès",
+    "loginFailed": "Impossible de vous connecter. Veuillez réessayer."
+  },
+  "navigation": {
+    "home": "Accueil",
+    "market": "Marché",
+    "activity": "Activité",
+    "notifications": "Notifications",
+    "profile": "Profil"
+  },
+  "water": {
+    "title": "Eau",
+    "orderWater": "Commander de l'eau",
+    "findSuppliers": "Trouver des fournisseurs d'eau"
+  },
+  "waste": {
+    "title": "Déchets",
+    "manageWaste": "Gérer les déchets",
+    "findRecyclers": "Trouver des recycleurs"
+  }
+}

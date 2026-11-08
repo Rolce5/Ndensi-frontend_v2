@@ -1,0 +1,1 @@
+export type Tone = 'water' | 'waste' | 'gold' | 'neutral';
