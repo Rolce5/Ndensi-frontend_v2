@@ -21,7 +21,8 @@ type AuthContextValue = {
   isInitializing: boolean;
   initializationError: Error | null;
 
-  signIn: (payload: LoginRequest) => Promise<void>;
+  signIn: (payload: LoginRequest) => Promise<AuthUser>;
+  refreshCurrentUser: () => Promise<AuthUser>;
   signOut: () => Promise<void>;
   initialize: () => Promise<void>;
 };
@@ -93,9 +94,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
       const response = await authApi.login(payload);
 
       // Save the returned authentication tokens.
+      if (!response.accessToken) {
+        throw new Error('The login response did not include an access token.');
+      }
+
       await tokenStorage.setTokens(
-        response?.accessToken,
-        response?.refreshToken,
+        response.accessToken,
+        response.refreshToken,
       );
 
       // Retrieve the authenticated user's profile.
@@ -107,6 +112,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
       // Remove any stale cached data from a previous session.
       await queryClient.cancelQueries();
       queryClient.clear();
+
+      return currentUser;
     } catch (error) {
       await tokenStorage.clearTokens();
 
@@ -115,6 +122,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
       throw error;
     }
+  }, []);
+
+  const refreshCurrentUser = useCallback(async () => {
+    const currentUser = await authApi.getCurrentUser();
+    setUser(currentUser);
+    setStatus('authenticated');
+    return currentUser;
   }, []);
 
   /**
@@ -145,6 +159,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     isInitializing: status === 'loading',
     initializationError,
     signIn,
+    refreshCurrentUser,
     signOut,
     initialize,
   };

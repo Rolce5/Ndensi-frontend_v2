@@ -1,48 +1,54 @@
-import { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
-import { router } from 'expo-router';
-import { MapPin, Bell } from 'lucide-react-native';
-import { useTranslation } from 'react-i18next';
+import { router } from "expo-router";
+import { Bell, MapPin } from "lucide-react-native";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Pressable, Text, View } from "react-native";
 
-import { Button } from '@/components/ui/Button';
-import { Steps } from '@/components/ui/Steps';
+import { Button } from "@/components/ui/Button";
+import { Steps } from "@/components/ui/Steps";
 
-import { useDevicePermissions } from '../hooks/useDevicePermissions';
+import { clearRegistrationOnboardingPending } from "@/features/onboarding/utils/profile-setup";
+import { useAuth } from "@/providers/AuthProvider";
+import { useDevicePermissions } from "../hooks/useDevicePermissions";
 
 const permissionSteps = [
   {
     icon: MapPin,
-    tone: 'water',
-    title: 'permissions.location.title',
-    description: 'permissions.location.description',
-    allow: 'permissions.location.allow',
-    skip: 'permissions.location.skip',
+    tone: "water",
+    title: "permissions.location.title",
+    description: "permissions.location.description",
+    allow: "permissions.location.allow",
+    skip: "permissions.location.skip",
   },
   {
     icon: Bell,
-    tone: 'waste',
-    title: 'permissions.notifications.title',
-    description: 'permissions.notifications.description',
-    allow: 'permissions.notifications.allow',
-    skip: 'permissions.notifications.skip',
+    tone: "waste",
+    title: "permissions.notifications.title",
+    description: "permissions.notifications.description",
+    allow: "permissions.notifications.allow",
+    skip: "permissions.notifications.skip",
   },
 ] as const;
 
 export default function PermissionsScreen() {
   const { t } = useTranslation();
+  const { user } = useAuth();
 
   const [step, setStep] = useState(0);
 
-  const {
-    requestLocation,
-    requestNotifications,
-  } = useDevicePermissions();
+  const { requestLocation, requestNotifications } = useDevicePermissions();
 
   const current = permissionSteps[step];
   const StepIcon = current.icon;
 
-  const finish = () => {
-    router.replace('/(app)/context-selector');
+  const finish = async () => {
+    try {
+      await clearRegistrationOnboardingPending(user?.id);
+    } catch (error) {
+      console.warn("Unable to clear onboarding status:", error);
+    }
+
+    router.replace("/(app)/(customer)/(tabs)" as never);
   };
 
   const continueFlow = async (requestPermission: boolean) => {
@@ -55,18 +61,17 @@ export default function PermissionsScreen() {
         await requestNotifications();
       }
     } catch (error) {
-      console.warn('Permission request failed:', error);
+      console.warn("Permission request failed:", error);
     }
 
     if (step === 0) {
       setStep(1);
     } else {
-      finish();
+      await finish();
     }
   };
 
-  const iconColor =
-    current.tone === 'water' ? '#0E6BA8' : '#1F7A4D';
+  const iconColor = current.tone === "water" ? "#0E6BA8" : "#1F7A4D";
 
   return (
     <View className="flex-1 bg-paper px-5 pb-6 pt-8">
@@ -75,9 +80,7 @@ export default function PermissionsScreen() {
       <View className="flex-1 items-center justify-center">
         <View
           className={`h-32 w-32 items-center justify-center rounded-full ${
-            current.tone === 'water'
-              ? 'bg-aqua-soft'
-              : 'bg-leaf-soft'
+            current.tone === "water" ? "bg-aqua-soft" : "bg-leaf-soft"
           }`}
         >
           <StepIcon size={52} color={iconColor} />
@@ -92,10 +95,7 @@ export default function PermissionsScreen() {
         </Text>
       </View>
 
-      <Button
-        tone={current.tone}
-        onClick={() => void continueFlow(true)}
-      >
+      <Button tone={current.tone} onClick={() => void continueFlow(true)}>
         {t(current.allow)}
       </Button>
 
@@ -103,9 +103,7 @@ export default function PermissionsScreen() {
         onPress={() => void continueFlow(false)}
         className="mt-2 min-h-12 items-center justify-center"
       >
-        <Text className="text-sm text-mute">
-          {t(current.skip)}
-        </Text>
+        <Text className="text-sm text-mute">{t(current.skip)}</Text>
       </Pressable>
     </View>
   );

@@ -1,5 +1,5 @@
 {
-   "entry": {
+  "entry": {
     "headline": "Water and waste, handled together.",
     "description": "Connecting communities, protecting resources, empowering tomorrow.",
     "chooseLanguage": "Choose your language",
@@ -15,7 +15,17 @@
     "loading": "Loading...",
     "retry": "Try again",
     "search": "Search",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "close": "Close"
+  },
+  "language": {
+    "switchTo": "Switch language to {{language}}",
+    "changeFailedTitle": "Language could not be changed",
+    "changeFailedMessage": "Please try again.",
+    "names": {
+      "en": "English",
+      "fr": "French"
+    }
   },
   "auth": {
     "login": "Sign in",
@@ -24,6 +34,76 @@
     "forgotPassword": "Forgot password?",
     "loginSuccess": "You have signed in successfully",
     "loginFailed": "Unable to sign in. Please try again."
+  },
+  "onboarding": {
+    "usageTitle": "How do you want to use Ndensi?",
+    "usageDescription": "Choose the profile that best describes how you will use Ndensi.",
+    "customer": "As a customer",
+    "customerDescription": "Find services and manage your orders.",
+    "organization": "For an organization",
+    "organizationDescription": "Create an organization and provider profiles.",
+    "continue": "Continue",
+    "profileLookupFailed": "Unable to check your existing profile.",
+    "missingAccountName": "Your account name is missing. Update your account details and try again.",
+    "profileCreationFailed": "Unable to create your customer profile."
+  },
+  "profile": {
+    "title": "Profile",
+    "account": "Ndensi account",
+    "customer": "Customer",
+    "verification": "Verification status",
+    "phone": "Phone number",
+    "email": "Email address",
+    "verified": "Verified",
+    "notVerified": "Not verified",
+    "notProvided": "Not provided",
+    "currentWorkspace": "Current workspace",
+    "workspace": "Current workspace: {{role}}",
+    "switch": "Switch",
+    "resumeVerification": "Complete provider verification",
+    "resumeVerificationHint": "Submit organization documents when you are ready.",
+    "securityHint": "Keep your contact details up to date to protect your account and receive important service updates.",
+    "signOut": "Sign out",
+    "signOutTitle": "Sign out of Ndensi?",
+    "signOutMessage": "You will need to sign in again to access your account.",
+    "signOutFailedTitle": "Unable to sign out",
+    "signOutFailed": "Please try again.",
+    "version": "Ndensi"
+  },
+  "roles": {
+    "CUSTOMER": "Customer",
+    "WATER_PROVIDER": "Water provider",
+    "ORGANIZATION": "Organization",
+    "WASTE_PRODUCER": "Waste producer",
+    "RECYCLER": "Recycler",
+    "PROCESSOR": "Processor",
+    "TRANSPORTER": "Transporter",
+    "KIOSK_AGENT": "Kiosk agent",
+    "ADMIN": "Administrator",
+    "ANALYTICS": "Analytics"
+  },
+  "workspace": {
+    "label": "Workspace",
+    "switch": "Switch workspace",
+    "switchDescription": "Choose a workspace available to your account.",
+    "chooseWorkspace": "Choose a workspace",
+    "availableRoles": "Select one of your available workspaces.",
+    "noAvailableRoles": "No workspaces are currently available.",
+    "notAvailable": "This workspace is no longer available.",
+    "notSupported": "This workspace is not supported yet.",
+    "selectFailed": "Unable to select this workspace. Please try again.",
+    "roleDescriptions": {
+      "CUSTOMER": "Order water and access waste services.",
+      "WATER_PROVIDER": "Manage water sources and offerings.",
+      "ORGANIZATION": "Manage your organization and its services.",
+      "WASTE_PRODUCER": "Manage recyclable material listings.",
+      "RECYCLER": "Discover and process recyclable materials.",
+      "PROCESSOR": "Manage waste processing activities.",
+      "TRANSPORTER": "Manage transportation activities.",
+      "KIOSK_AGENT": "Assist customers in person.",
+      "ADMIN": "Manage verifications, support, and audits.",
+      "ANALYTICS": "View sector indicators."
+    }
   },
   "navigation": {
     "home": "Home",

@@ -1,4 +1,11 @@
 {
+  "entry": {
+    "headline": "L’eau et les déchets, ensemble.",
+    "description": "Relier les communautés, préserver les ressources et préparer l’avenir.",
+    "chooseLanguage": "Choisissez votre langue",
+    "getStarted": "Commencer",
+    "alreadyHaveAccount": "J’ai déjà un compte"
+  },
   "common": {
     "welcome": "Bienvenue",
     "continue": "Continuer",
@@ -8,7 +15,17 @@
     "loading": "Chargement...",
     "retry": "Réessayer",
     "search": "Rechercher",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "close": "Fermer"
+  },
+  "language": {
+    "switchTo": "Passer en {{language}}",
+    "changeFailedTitle": "Impossible de changer de langue",
+    "changeFailedMessage": "Veuillez réessayer.",
+    "names": {
+      "en": "anglais",
+      "fr": "français"
+    }
   },
   "auth": {
     "login": "Se connecter",
@@ -17,6 +34,76 @@
     "forgotPassword": "Mot de passe oublié ?",
     "loginSuccess": "Vous êtes connecté avec succès",
     "loginFailed": "Impossible de vous connecter. Veuillez réessayer."
+  },
+  "onboarding": {
+    "usageTitle": "Comment souhaitez-vous utiliser Ndensi ?",
+    "usageDescription": "Choisissez le profil qui correspond à votre utilisation de Ndensi.",
+    "customer": "En tant que client",
+    "customerDescription": "Trouvez des services et gérez vos commandes.",
+    "organization": "Pour une organisation",
+    "organizationDescription": "Créez une organisation et des profils de prestataire.",
+    "continue": "Continuer",
+    "profileLookupFailed": "Impossible de vérifier votre profil existant.",
+    "missingAccountName": "Le nom de votre compte est manquant. Mettez à jour vos informations puis réessayez.",
+    "profileCreationFailed": "Impossible de créer votre profil client."
+  },
+  "profile": {
+    "title": "Profil",
+    "account": "Compte Ndensi",
+    "customer": "Client",
+    "verification": "État de vérification",
+    "phone": "Numéro de téléphone",
+    "email": "Adresse e-mail",
+    "verified": "Vérifié",
+    "notVerified": "Non vérifié",
+    "notProvided": "Non renseigné",
+    "currentWorkspace": "Espace de travail actuel",
+    "workspace": "Espace de travail actuel : {{role}}",
+    "switch": "Changer",
+    "resumeVerification": "Terminer la vérification du fournisseur",
+    "resumeVerificationHint": "Soumettez les documents de l’organisation lorsque vous serez prêt.",
+    "securityHint": "Gardez vos coordonnées à jour pour protéger votre compte et recevoir les informations importantes sur vos services.",
+    "signOut": "Se déconnecter",
+    "signOutTitle": "Se déconnecter de Ndensi ?",
+    "signOutMessage": "Vous devrez vous reconnecter pour accéder à votre compte.",
+    "signOutFailedTitle": "Déconnexion impossible",
+    "signOutFailed": "Veuillez réessayer.",
+    "version": "Ndensi"
+  },
+  "roles": {
+    "CUSTOMER": "Client",
+    "WATER_PROVIDER": "Fournisseur d’eau",
+    "ORGANIZATION": "Organisation",
+    "WASTE_PRODUCER": "Producteur de déchets",
+    "RECYCLER": "Recycleur",
+    "PROCESSOR": "Transformateur",
+    "TRANSPORTER": "Transporteur",
+    "KIOSK_AGENT": "Agent de kiosque",
+    "ADMIN": "Administrateur",
+    "ANALYTICS": "Analytique"
+  },
+  "workspace": {
+    "label": "Espace de travail",
+    "switch": "Changer d’espace de travail",
+    "switchDescription": "Choisissez un espace de travail disponible pour votre compte.",
+    "chooseWorkspace": "Choisir un espace de travail",
+    "availableRoles": "Sélectionnez l’un de vos espaces de travail disponibles.",
+    "noAvailableRoles": "Aucun espace de travail n’est disponible pour le moment.",
+    "notAvailable": "Cet espace de travail n’est plus disponible.",
+    "notSupported": "Cet espace de travail n’est pas encore pris en charge.",
+    "selectFailed": "Impossible de sélectionner cet espace de travail. Veuillez réessayer.",
+    "roleDescriptions": {
+      "CUSTOMER": "Commandez de l’eau et accédez aux services de gestion des déchets.",
+      "WATER_PROVIDER": "Gérez vos sources et offres d’eau.",
+      "ORGANIZATION": "Gérez votre organisation et ses services.",
+      "WASTE_PRODUCER": "Gérez vos annonces de matériaux recyclables.",
+      "RECYCLER": "Trouvez et traitez des matériaux recyclables.",
+      "PROCESSOR": "Gérez les activités de traitement des déchets.",
+      "TRANSPORTER": "Gérez les activités de transport.",
+      "KIOSK_AGENT": "Accompagnez les clients en personne.",
+      "ADMIN": "Gérez les vérifications, l’assistance et les audits.",
+      "ANALYTICS": "Consultez les indicateurs sectoriels."
+    }
   },
   "navigation": {
     "home": "Accueil",

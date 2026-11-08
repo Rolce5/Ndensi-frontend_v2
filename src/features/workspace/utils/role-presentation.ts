@@ -12,42 +12,42 @@ export const rolePresentation: Record<string, RolePresentation> = {
   CUSTOMER: {
     label: 'Customer',
     description: 'Order water and access waste services.',
-    icon: 'user-round',
+    icon: 'UserRound',
     tone: 'water',
   },
 
   WATER_PROVIDER: {
     label: 'Water provider',
     description: 'Manage water sources and offerings.',
-    icon: 'droplets',
+    icon: 'Droplets',
     tone: 'water',
   },
 
   WASTE_PRODUCER: {
     label: 'Waste producer',
     description: 'Manage recyclable material listings.',
-    icon: 'recycle',
+    icon: 'Recycle',
     tone: 'waste',
   },
 
   RECYCLER: {
     label: 'Recycler',
     description: 'Discover and process recyclable materials.',
-    icon: 'recycle',
+    icon: 'Recycle',
     tone: 'waste',
   },
 
   PROCESSOR: {
     label: 'Processor',
     description: 'Manage waste processing activities.',
-    icon: 'factory',
+    icon: 'Factory',
     tone: 'waste',
   },
 
   TRANSPORTER: {
     label: 'Transporter',
     description: 'Manage transportation activities.',
-    icon: 'truck',
+    icon: 'Truck',
     tone: 'gold',
   },
 };
@@ -57,7 +57,7 @@ export function getRolePresentation(role: string) {
     rolePresentation[role] ?? {
       label: role.replace(/_/g, ' '),
       description: 'Access your authorized workspace.',
-      icon: 'user-round',
+      icon: 'UserRound',
       tone: 'neutral' as Tone,
     }
   );

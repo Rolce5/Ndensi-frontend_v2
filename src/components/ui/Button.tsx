@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, Text } from 'react-native';
 import { Icon } from './Icon';
+import { FlowLoader } from './FlowLoader';
 
 type Tone = 'water' | 'waste' | 'gold' | 'neutral';
 
@@ -77,7 +78,7 @@ export function Button({
       }}
     >
       {loading ? (
-        <ActivityIndicator color={foreground} />
+        <FlowLoader />
       ) : (
         <>
           {icon && <Icon name={icon} size={18} color={foreground} />}

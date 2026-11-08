@@ -40,6 +40,8 @@ export function LocalizationProvider({
           await i18n.changeLanguage(savedLanguage);
           setLanguage(savedLanguage);
         }
+      } catch (error) {
+        console.error('Failed to restore the saved app language:', error);
       } finally {
         setInitialized(true);
       }
@@ -51,9 +53,8 @@ export function LocalizationProvider({
   const changeLanguage = useCallback(
     async (nextLanguage: AppLanguage) => {
       await i18n.changeLanguage(nextLanguage);
-      await AsyncStorage.setItem(LANGUAGE_KEY, nextLanguage);
-
       setLanguage(nextLanguage);
+      await AsyncStorage.setItem(LANGUAGE_KEY, nextLanguage);
     },
     [],
   );

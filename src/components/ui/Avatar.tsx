@@ -1,7 +1,38 @@
-import { toneCls } from "@/theme/tones";
-import { Tone } from "@/types";
-import { cn } from "@/utils/cn";
+import { Text, View } from 'react-native';
 
-export const Avatar = ({ name, tone = 'water', size = 40 }: { name: string; tone?: Tone; size?: number }) => (
-  <span style={{ width: size, height: size }} className={cn('rounded-full grid place-items-center font-head font-semibold shrink-0 text-sm', toneCls[tone].soft, toneCls[tone].text)}>{name.split(' ').map((x) => x[0]).slice(0, 2).join('')}</span>
-)
+import { toneCls } from '@/theme/tones';
+import type { Tone } from '@/types';
+import { cn } from '@/utils/cn';
+
+type Props = {
+  name: string;
+  tone?: Tone;
+  size?: number;
+};
+
+export function Avatar({ name, tone = 'water', size = 40 }: Props) {
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .map(part => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
+  return (
+    <View
+      accessibilityRole="image"
+      accessibilityLabel={name}
+      className={cn(
+        'shrink-0 items-center justify-center rounded-full',
+        toneCls[tone].soft,
+      )}
+      style={{ width: size, height: size }}
+    >
+      <Text className={cn('font-head text-sm font-semibold', toneCls[tone].text)}>
+        {initials || '?'}
+      </Text>
+    </View>
+  );
+}

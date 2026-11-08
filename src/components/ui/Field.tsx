@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, TextInput, View } from 'react-native';
 
 type KeyBoard = "number-pad" | "email-address";
+type AutoCapitalize = "none" | "sentences" | "words" | "characters";
 
 type Props = {
   label: string;
@@ -14,6 +15,8 @@ type Props = {
   required?: boolean;
   disabled?: boolean;
   keyboardType?: KeyBoard
+  autoCapitalize?: AutoCapitalize,
+  secureTextEntry?: boolean;
 };
 
 export function Field({
@@ -26,7 +29,9 @@ export function Field({
   multiline,
   required,
   disabled,
-  keyboardType
+  keyboardType,
+  autoCapitalize = "none",
+  secureTextEntry = false
 }: Props) {
   return (
     <View className="mb-4">
@@ -44,6 +49,8 @@ export function Field({
         numberOfLines={multiline ? 3 : 1}
         textAlignVertical={multiline ? 'top' : 'center'}
         keyboardType={keyboardType}
+        autoCapitalize={autoCapitalize}
+        secureTextEntry={secureTextEntry}
         placeholderTextColor="#9CA3AF"
         className={`min-h-12 rounded-xl border bg-white px-3 py-3 text-[15px] ${
           error ? 'border-bad' : 'border-line'
@@ -55,7 +62,7 @@ export function Field({
           {error}
         </Text>
       ) : hint ? (
-        <Text className="mt-1 text-sm text-mute">
+        <Text className="mt-1 text-xs text-[#849188]">
           {hint}
         </Text>
       ) : null}

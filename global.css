@@ -22,8 +22,11 @@
   --color-warn-soft: #fdf0d8;
   --color-bad: #b83227;
   --color-bad-soft: #fbe6e3;
+  --color-border: #e2e8f0;
+--color-border-strong: #cbd5e1;
 
   --font-heading: 'Poppins', sans-serif;
   --font-head: 'Poppins', sans-serif;
   --font-body: 'Inter', sans-serif;
 }
+  

@@ -1,13 +1,14 @@
-import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useTranslation } from 'react-i18next';
+import { useState } from "react";
+import { ScrollView, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { useTranslation } from "react-i18next";
 
-import type { VerificationType } from '../types/auth.types';
+import type { VerificationType } from "../types/auth.types";
 
-import { Button } from '@/components/ui/Button';
-import { Field } from '@/components/ui/Field';
-import { authApi } from '../api/auth.api';
+import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { authApi } from "../api/auth.api";
+import { OtpCodeInput } from "@/components/ui/OtpCodeInput";
 
 export default function VerifyScreen() {
   const { t } = useTranslation();
@@ -19,8 +20,8 @@ export default function VerifyScreen() {
     email?: string;
   }>();
 
-  const [code, setCode] = useState('');
-  const [error, setError] = useState('');
+  const [code, setCode] = useState("");
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const [resending, setResending] = useState(false);
@@ -29,10 +30,10 @@ export default function VerifyScreen() {
   const identifier = params.identifier;
 
   const verify = async () => {
-    setError('');
+    setError("");
 
     if (!type || !identifier || code.length === 0) {
-      setError(t('auth.enterVerificationCode'));
+      setError(t("auth.enterVerificationCode"));
       return;
     }
 
@@ -47,16 +48,16 @@ export default function VerifyScreen() {
 
       // If the phone was verified but email verification is
       // also required, move to the email verification step.
-      if (type === 'PHONE' && params.emailRequired === 'true' && params.email) {
+      if (type === "PHONE" && params.emailRequired === "true" && params.email) {
         await authApi.sendVerification({
-          type: 'EMAIL',
+          type: "EMAIL",
           identifier: params.email,
         });
 
         router.replace({
-          pathname: '/(auth)/verify',
+          pathname: "/(auth)/verify",
           params: {
-            type: 'EMAIL',
+            type: "EMAIL",
             identifier: params.email,
           },
         });
@@ -66,12 +67,10 @@ export default function VerifyScreen() {
 
       // Verification is complete, but registration did not
       // create an authenticated session.
-      router.replace('/(auth)/login');
+      router.replace("/(auth)/login");
     } catch (caught) {
       setError(
-        caught instanceof Error
-          ? caught.message
-          : t('auth.verificationFailed'),
+        caught instanceof Error ? caught.message : t("auth.verificationFailed"),
       );
     } finally {
       setBusy(false);
@@ -82,7 +81,7 @@ export default function VerifyScreen() {
     if (!type || !identifier) return;
 
     setResending(true);
-    setError('');
+    setError("");
 
     try {
       await authApi.resendVerification({
@@ -91,9 +90,7 @@ export default function VerifyScreen() {
       });
     } catch (caught) {
       setError(
-        caught instanceof Error
-          ? caught.message
-          : t('auth.resendFailed'),
+        caught instanceof Error ? caught.message : t("auth.resendFailed"),
       );
     } finally {
       setResending(false);
@@ -107,31 +104,20 @@ export default function VerifyScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <Text className="font-heading text-2xl font-semibold text-ink">
-        {type === 'EMAIL'
-          ? t('auth.verifyEmail')
-          : t('auth.verifyPhone')}
+        {type === "EMAIL" ? t("auth.verifyEmail") : t("auth.verifyPhone")}
       </Text>
 
       <Text className="mt-2 text-sm leading-6 text-mute">
-        {t('auth.enterCodeSentTo')} {identifier}
+        {t("auth.enterCodeSentTo")} {identifier}
       </Text>
 
-      {error ? (
-        <Text className="mt-4 text-sm text-bad">
-          {error}
-        </Text>
-      ) : null}
+      {error ? <Text className="mt-4 text-sm text-bad">{error}</Text> : null}
 
-      <View className="mt-6">
-        <Field
-          label={t('auth.verificationCode')}
+      <View className="mt-8 mb-4">
+        <OtpCodeInput
           value={code}
-          onChange={(value) =>
-            setCode(value.replace(/\D/g, '').slice(0, 6))
-          }
-          keyboardType="number-pad"
-          maxLength={6}
-          placeholder="000000"
+          onChange={setCode}
+          hasError={Boolean(error)}
         />
       </View>
 
@@ -141,17 +127,17 @@ export default function VerifyScreen() {
         disabled={busy || code.length === 0}
         onClick={() => void verify()}
       >
-        {t('auth.verify')}
+        {t("auth.verify")}
       </Button>
 
       <View className="mt-4">
         <Button
-          variant="ghost"
+          variant="secondary"
           loading={resending}
           disabled={resending}
           onClick={() => void resend()}
         >
-          {t('auth.resendCode')}
+          {t("auth.resendCode")}
         </Button>
       </View>
     </ScrollView>

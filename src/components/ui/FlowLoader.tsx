@@ -13,7 +13,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 export function FlowLoader({ full = false }: FlowLoaderProps) {
-  const size = full ? 64 : 20;
+  const size = full ? 64 : 40;
 
   const [flowProgress] = useState(() => new Animated.Value(0));
   const [pulseProgress] = useState(() => new Animated.Value(0));

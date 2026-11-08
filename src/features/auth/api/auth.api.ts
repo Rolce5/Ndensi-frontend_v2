@@ -34,19 +34,23 @@ import { API_ENDPOINTS } from "@/libs/apiEndpoint";
 
 export const authApi = {
   register: async (payload: RegisterRequest) => {
+
     const { data } = await apiClient.post<RegistrationResponse>(
-      '/auth/register',
+      API_ENDPOINTS.AUTH.REGISTER,
       payload,
     );
-
     return data;
   },
 
   login: async (payload: LoginRequest) => {
     const { data } = await apiClient.post<ApiResponse<AuthResponse>>(
-      '/auth/login',
+      API_ENDPOINTS.AUTH.LOGIN,
       payload,
     );
+
+    if (!data.data) {
+      throw new Error('The login response did not include authentication data.');
+    }
 
     return data.data;
   },
@@ -55,6 +59,10 @@ export const authApi = {
     const { data } = await apiClient.get<ApiResponse<AuthUser>>(
       '/user/me',
     );
+
+    if (!data.data) {
+      throw new Error('The current-user response did not include user data.');
+    }
 
     return data.data;
   },

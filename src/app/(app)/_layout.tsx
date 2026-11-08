@@ -1,72 +1,75 @@
+import { isAxiosError } from "axios";
+import { Redirect, Stack, useSegments } from "expo-router";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Text, View } from "react-native";
 
-// import { Stack, Redirect, useSegments } from 'expo-router';
-// import { View, ActivityIndicator } from 'react-native';
-
-// import { useAuth } from '@/providers/AuthProvider';
-// import { useActiveContext } from '@/features/workspace/hooks/useActiveContext';
-// import { FlowLoader } from '@/components/ui/FlowLoader';
-
-// export default function AppLayout() {
-//   const { isAuthenticated, status } = useAuth();
-//   const { activeContext, isLoading: contextLoading } =
-//     useActiveContext();
-
-//   const segments = useSegments();
-
-//   if (status === "loading" || (isAuthenticated && contextLoading)) {
-//     return (
-//       <View className="flex-1 items-center justify-center bg-paper">
-//         <FlowLoader />
-//       </View>
-//     );
-//   }
-
-//   if (!isAuthenticated) {
-//     return <Redirect href="/(auth)/login" />;
-//   }
-
-//   const isContextSelector = segments.includes('context-select');
-
-//   if (!activeContext && !isContextSelector) {
-//     return <Redirect href="/(app)/context-select" />;
-//   }
-
-//   return (
-//     <Stack screenOptions={{ headerShown: false }}>
-//       <Stack.Screen name="context-selector" />
-
-//       <Stack.Screen name="(customer)" />
-//       <Stack.Screen name="(water-provider)" />
-//       <Stack.Screen name="(waste-producer)" />
-//       <Stack.Screen name="(recycler)" />
-//       <Stack.Screen name="(processor)" />
-//       <Stack.Screen name="(transporter)" />
-//       <Stack.Screen name="(organization)" />
-//     </Stack>
-//   );
-// }
-
-
-import { Stack, Redirect, useSegments } from 'expo-router';
-import { View } from 'react-native';
-
-
-import { useAuth } from '@/providers/AuthProvider';
-import { FlowLoader } from '@/components/ui/FlowLoader';
-import { useActiveContext } from '@/features/workspace/context/ActiveContextProvider';
+import { Button } from "@/components/ui/Button";
+import { FlowLoader } from "@/components/ui/FlowLoader";
+import { getCurrentCustomerProfile } from "@/features/onboarding/api/profile.api";
+import { useActiveContext } from "@/features/workspace/context/ActiveContextProvider";
+import { useAuth } from "@/providers/AuthProvider";
 
 export default function AppLayout() {
-  const { isAuthenticated, status } = useAuth();
+  const { isAuthenticated, status, user } = useAuth();
+  const { t } = useTranslation();
 
-  const {
-    activeContext,
-    isReady,
-  } = useActiveContext();
+  const { activeContext, isReady } = useActiveContext();
 
   const segments = useSegments();
+  const routeSegments: string[] = segments;
+  const isCustomerDashboard = routeSegments.includes("(customer)");
+  const hasCustomerRole = user?.roles?.includes("CUSTOMER") ?? false;
+  const userId = user?.id ?? null;
+  const [customerAccess, setCustomerAccess] = useState<{
+    userId: string | null;
+    status: "checking" | "allowed" | "missing" | "error";
+    error?: string;
+  }>({ userId: null, status: "checking" });
+  const [customerCheckAttempt, setCustomerCheckAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!isAuthenticated || !isCustomerDashboard || hasCustomerRole) return;
+
+    let active = true;
+    setCustomerAccess({ userId, status: "checking" });
+
+    getCurrentCustomerProfile()
+      .then(() => {
+        if (active) setCustomerAccess({ userId, status: "allowed" });
+      })
+      .catch((error) => {
+        if (!active) return;
+
+        if (isAxiosError(error) && error.response?.status === 404) {
+          setCustomerAccess({ userId, status: "missing" });
+          return;
+        }
+
+        setCustomerAccess({
+          userId,
+          status: "error",
+          error:
+            error instanceof Error
+              ? error.message
+              : t("onboarding.profileLookupFailed"),
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    customerCheckAttempt,
+    hasCustomerRole,
+    isAuthenticated,
+    isCustomerDashboard,
+    t,
+    userId,
+  ]);
 
   // Wait for authentication initialization.
-  if (status === 'loading') {
+  if (status === "loading") {
     return (
       <View className="flex-1 items-center justify-center bg-paper">
         <FlowLoader />
@@ -88,25 +91,63 @@ export default function AppLayout() {
     );
   }
 
-  const isContextSelector =
-    segments.includes('context-selector');
+  const customerAccessStatus =
+    customerAccess.userId === userId ? customerAccess.status : "checking";
 
+  if (
+    isCustomerDashboard &&
+    !hasCustomerRole &&
+    customerAccessStatus === "checking"
+  ) {
+    return (
+      <View className="flex-1 items-center justify-center bg-paper">
+        <FlowLoader />
+      </View>
+    );
+  }
+
+  if (
+    isCustomerDashboard &&
+    !hasCustomerRole &&
+    customerAccessStatus === "missing"
+  ) {
+    return <Redirect href="/(app)/profile-setup" />;
+  }
+
+  if (
+    isCustomerDashboard &&
+    !hasCustomerRole &&
+    customerAccessStatus === "error"
+  ) {
+    return (
+      <View className="flex-1 justify-center bg-paper px-5">
+        <Text className="mb-4 text-center text-bad">
+          {customerAccess.error || t("onboarding.profileLookupFailed")}
+        </Text>
+        <Button onClick={() => setCustomerCheckAttempt((value) => value + 1)}>
+          {t("common.retry")}
+        </Button>
+      </View>
+    );
+  }
+
+  const isContextSelector = routeSegments.includes("context-selector");
+  const isProfileSetup = routeSegments.includes("profile-setup");
+  const isPermissions = routeSegments.includes("permissions");
+  const isProfile = routeSegments.includes("profile");
+  const isOrganizationSetup = routeSegments.includes("organization");
   // No selected context? Require the user to select one.
-  if (!activeContext && !isContextSelector) {
+  if (
+    !activeContext &&
+    !isContextSelector &&
+    !isProfileSetup &&
+    !isPermissions &&
+    !isProfile &&
+    !isOrganizationSetup &&
+    !isCustomerDashboard
+  ) {
     return <Redirect href="/(app)/context-selector" />;
   }
 
-  return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="context-selector" />
-
-      <Stack.Screen name="(customer)" />
-      <Stack.Screen name="(water-provider)" />
-      <Stack.Screen name="(waste-producer)" />
-      <Stack.Screen name="(recycler)" />
-      <Stack.Screen name="(processor)" />
-      <Stack.Screen name="(transporter)" />
-      <Stack.Screen name="(organization)" />
-    </Stack>
-  );
+  return <Stack screenOptions={{ headerShown: false }} />;
 }

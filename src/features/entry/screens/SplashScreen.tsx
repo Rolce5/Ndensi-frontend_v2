@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
+import { FlowLoader } from '@/components/ui/FlowLoader';
 
 // import { Logo } from '@/components/brand/Logo';
 
@@ -27,10 +28,7 @@ export default function SplashScreen() {
         Guardians of Life's Flow
       </Text>
 
-      <ActivityIndicator
-        size="small"
-        color="#FFFFFF"
-        className="mt-12 opacity-60"
+      <FlowLoader
       />
     </View>
   );
