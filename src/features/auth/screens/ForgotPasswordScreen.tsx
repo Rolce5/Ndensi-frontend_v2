@@ -55,7 +55,7 @@ export default function ForgotPasswordScreen() {
 
         <Button
           tone="water"
-          onClick={() => router.replace('/(auth)/login')}
+          onPress={() => router.replace('/(auth)/login')}
         >
           {t('auth.backToLogin')}
         </Button>
@@ -91,7 +91,7 @@ export default function ForgotPasswordScreen() {
         tone="water"
         loading={busy}
         disabled={busy}
-        onClick={() => void submit()}
+        onPress={() => void submit()}
       >
         {t('auth.sendResetLink')}
       </Button>

@@ -24,7 +24,7 @@ export function Switch({
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityHint={sub}
-      accessibilityState={{
+      accessibilityState={{   
         checked: on,
         disabled,
       }}

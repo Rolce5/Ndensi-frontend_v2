@@ -20,7 +20,7 @@ export default function AccountCreated() {
           "Your phone is verified. One more step to personalize your account.",
         )}
       </Text>
-      <Button onClick={() => router.replace("/(app)/context-selector")}>
+      <Button onPress={() => router.replace("/(app)/context-selector")}>
         {t("Continue")}
       </Button>
     </View>

@@ -172,7 +172,7 @@ export default function RegisterScreen() {
           tone="waste"
           loading={registerMutation.isPending}
           disabled={registerMutation.isPending}
-          onClick={() => void submit()}
+          onPress={() => void submit()}
         >
           {t("auth.createAccount")}
         </Button>

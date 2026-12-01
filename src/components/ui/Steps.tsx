@@ -16,7 +16,7 @@ export const Steps = ({
   const { t } = useTranslation();
   return (
     <View className="mb-4">
-      <View className="flex gap-1.5">
+      <View className="flex-row gap-1.5">
         {Array.from({ length: of }).map((_, i) => (
           <Text
             key={i}

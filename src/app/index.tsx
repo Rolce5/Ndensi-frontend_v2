@@ -56,7 +56,7 @@ export default function Index() {
     return (
       <View className="flex-1 justify-center bg-paper px-5">
         <Text className="mb-4 text-center text-bad">{error}</Text>
-        <Button onClick={() => router.replace("/(app)/profile-setup")}>
+        <Button onPress={() => router.replace("/(app)/profile-setup")}>
           Continue to profile setup
         </Button>
       </View>

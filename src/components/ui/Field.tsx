@@ -1,8 +1,9 @@
 import React from 'react';
 import { Text, TextInput, View } from 'react-native';
 
-type KeyBoard = "number-pad" | "email-address";
+type KeyBoard = "numeric" | "number-pad" | "email-address" | "decimal-pad" | "phone-pad";
 type AutoCapitalize = "none" | "sentences" | "words" | "characters";
+
 
 type Props = {
   label: string;

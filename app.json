@@ -24,8 +24,14 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      "expo-router",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Ndensi needs access to your photos so you can add images to your listings.",
+          "cameraPermission": "Ndensi needs camera access so you can take photos of your materials."
+        }
+      ],
+      [ 
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",

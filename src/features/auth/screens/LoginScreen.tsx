@@ -94,7 +94,7 @@ export default function LoginScreen() {
           tone="water"
           loading={busy}
           disabled={busy}
-          onClick={() => void submit()}
+          onPress={() => void submit()}
         >
           {t("auth.login")}
         </Button>

@@ -1,3 +1,14 @@
+import type { ReactNode } from "react";
 import { View } from "react-native";
 
-export const List = ({ children }: any) => <View className="bg-white rounded-2xl border border-line divide-y divide-line overflow-hidden">{children}</View>
+interface ListProps {
+  children: ReactNode;
+}
+
+export function List({ children }: ListProps) {
+  return (
+    <View className="overflow-hidden rounded-2xl border border-line bg-white">
+      {children}
+    </View>
+  );
+}

@@ -124,7 +124,7 @@ export default function AppLayout() {
         <Text className="mb-4 text-center text-bad">
           {customerAccess.error || t("onboarding.profileLookupFailed")}
         </Text>
-        <Button onClick={() => setCustomerCheckAttempt((value) => value + 1)}>
+        <Button onPress={() => setCustomerCheckAttempt((value) => value + 1)}>
           {t("common.retry")}
         </Button>
       </View>

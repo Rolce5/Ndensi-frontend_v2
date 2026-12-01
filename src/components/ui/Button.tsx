@@ -1,14 +1,19 @@
-import React from 'react';
-import { ActivityIndicator, Pressable, Text } from 'react-native';
-import { Icon } from './Icon';
-import { FlowLoader } from './FlowLoader';
 
-type Tone = 'water' | 'waste' | 'gold' | 'neutral';
+import React from "react";
+import { Pressable, Text, View } from "react-native";
+
+import { cn } from "@/utils/cn";
+import { Icon } from "./Icon";
+import { FlowLoader } from "./FlowLoader";
+
+type Tone = "water" | "waste" | "gold" | "neutral";
+
+type Variant = "primary" | "secondary" | "danger" | "soft";
 
 type Props = {
   children: React.ReactNode;
-  onClick?: () => void;
-  variant?: 'primary' | 'secondary' | 'danger' | 'soft';
+  onPress?: () => void;
+  variant?: Variant;
   tone?: Tone;
   icon?: string;
   disabled?: boolean;
@@ -17,78 +22,145 @@ type Props = {
   small?: boolean;
 };
 
-const toneStyles = {
+const backgroundStyles: Record<Tone, Record<Variant, string>> = {
   water: {
-    background: '#01579B',
-    text: '#01579B',
+    primary: "bg-aqua",
+    secondary: "bg-white",
+    danger: "bg-bad",
+    soft: "bg-aqua-soft",
   },
   waste: {
-    background: '#1B5E20',
-    text: '#1B5E20',
+    primary: "bg-leaf",
+    secondary: "bg-white",
+    danger: "bg-bad",
+    soft: "bg-leaf-soft",
   },
   gold: {
-    background: '#F9A825',
-    text: '#9A6700',
+    primary: "bg-gold",
+    secondary: "bg-white",
+    danger: "bg-bad",
+    soft: "bg-gold-soft",
   },
   neutral: {
-    background: '#263238',
-    text: '#263238',
+    primary: "bg-ink",
+    secondary: "bg-white",
+    danger: "bg-bad",
+    soft: "bg-paper",
+  },
+};
+
+const textStyles: Record<Tone, Record<Variant, string>> = {
+  water: {
+    primary: "text-white",
+    secondary: "text-ink",
+    danger: "text-white",
+    soft: "text-aqua-deep",
+  },
+  waste: {
+    primary: "text-white",
+    secondary: "text-ink",
+    danger: "text-white",
+    soft: "text-leaf-deep",
+  },
+  gold: {
+    primary: "text-white",
+    secondary: "text-ink",
+    danger: "text-white",
+    soft: "text-warn",
+  },
+  neutral: {
+    primary: "text-white",
+    secondary: "text-ink",
+    danger: "text-white",
+    soft: "text-ink",
+  },
+};
+
+const iconColors: Record<Tone, Record<Variant, string>> = {
+  water: {
+    primary: "#FFFFFF",
+    secondary: "#12261C",
+    danger: "#FFFFFF",
+    soft: "#084468",
+  },
+  waste: {
+    primary: "#FFFFFF",
+    secondary: "#12261C",
+    danger: "#FFFFFF",
+    soft: "#0F3D2A",
+  },
+  gold: {
+    primary: "#FFFFFF",
+    secondary: "#12261C",
+    danger: "#FFFFFF",
+    soft: "#A96A05",
+  },
+  neutral: {
+    primary: "#FFFFFF",
+    secondary: "#12261C",
+    danger: "#FFFFFF",
+    soft: "#12261C",
   },
 };
 
 export function Button({
   children,
-  onClick,
-  variant = 'primary',
-  tone = 'waste',
+  onPress,
+  variant = "primary",
+  tone = "waste",
   icon,
-  disabled,
-  loading,
+  disabled = false,
+  loading = false,
   full = true,
-  small,
+  small = false,
 }: Props) {
-  const colors = toneStyles[tone];
+  const backgroundClass = backgroundStyles[tone][variant];
+  const textClass = textStyles[tone][variant];
+  const iconColor = iconColors[tone][variant];
 
-  const background =
-    variant === 'primary'
-      ? colors.background
-      : variant === 'danger'
-        ? '#C62828'
-        : variant === 'soft'
-          ? '#E8F5E9'
-          : '#FFFFFF';
-
-  const foreground =
-    variant === 'primary' || variant === 'danger'
-      ? '#FFFFFF'
-      : variant === 'soft'
-        ? colors.text
-        : '#263238';
+  const isDisabled = disabled || loading;
 
   return (
     <Pressable
-      onPress={onClick}
-      disabled={disabled || loading}
-      className={`flex-row items-center justify-center gap-2 rounded-xl ${
-        small ? 'min-h-10 px-3' : 'min-h-12 px-5'
-      } ${full ? 'w-full' : 'self-start'}`}
-      style={{
-        backgroundColor: background,
-        opacity: disabled ? 0.45 : 1,
+      onPress={onPress}
+      disabled={isDisabled}
+      accessibilityRole="button"
+      accessibilityState={{
+        disabled: isDisabled,
+        busy: loading,
       }}
+      className={cn(
+        "flex-row items-center justify-center gap-2 rounded-xl",
+        "active:opacity-80",
+        small ? "min-h-10 px-3" : "min-h-12 px-5",
+        backgroundClass,
+        variant === "secondary" && "border border-line",
+        full ? "w-full" : "self-start",
+        isDisabled && "opacity-50"
+      )}
     >
       {loading ? (
         <FlowLoader />
       ) : (
-        <>
-          {icon && <Icon name={icon} size={18} color={foreground} />}
+        <View className="flex-row items-center justify-center gap-2">
+          {icon ? (
+            <Icon
+              name={icon}
+              size={small ? 16 : 18}
+              color={iconColor}
+            />
+          ) : null}
+
           <Text
-            className="font-semibold"
-            style={{ color: foreground }}
+            className={cn(
+              "font-body font-semibold",
+              small ? "text-sm" : "text-[15px]",
+              textClass
+            )}
           >
             {children}
           </Text>
-        </>
+        </View>
       )}
     </Pressable>
   );

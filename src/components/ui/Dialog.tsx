@@ -16,8 +16,8 @@ export function Dialog({ open, title, body, confirm, cancel, onConfirm, onCancel
         {body && <p className="text-sm text-mute mt-1">{body}</p>}
         {children}
         <View className="mt-5 space-y-2">
-          <Button variant={danger ? 'danger' : 'primary'} tone="water" onClick={onConfirm}>{confirm ?? t('Confirm')}</Button>
-          <Button variant="secondary" onClick={onCancel}>{cancel ?? t('Cancel')}</Button>
+          <Button variant={danger ? 'danger' : 'primary'} tone="water" onPress={onConfirm}>{confirm ?? t('Confirm')}</Button>
+          <Button variant="secondary" onPress={onCancel}>{cancel ?? t('Cancel')}</Button>
         </View>
       </View>
     </View>

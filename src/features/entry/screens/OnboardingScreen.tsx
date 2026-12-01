@@ -123,7 +123,7 @@ export default function OnboardingScreen() {
       </View>
 
       {/* Actions */}
-      <Button tone={buttonTone} onClick={next}>
+      <Button tone={buttonTone} onPress={next}>
         {index < slides.length - 1
           ? t('common.next')
           : t('common.continue')}

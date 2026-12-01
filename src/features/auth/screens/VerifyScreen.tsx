@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import type { VerificationType } from "../types/auth.types";
 
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
 import { authApi } from "../api/auth.api";
 import { OtpCodeInput } from "@/components/ui/OtpCodeInput";
 
@@ -125,7 +124,7 @@ export default function VerifyScreen() {
         tone="waste"
         loading={busy}
         disabled={busy || code.length === 0}
-        onClick={() => void verify()}
+        onPress={() => void verify()}
       >
         {t("auth.verify")}
       </Button>
@@ -135,7 +134,7 @@ export default function VerifyScreen() {
           variant="secondary"
           loading={resending}
           disabled={resending}
-          onClick={() => void resend()}
+          onPress={() => void resend()}
         >
           {t("auth.resendCode")}
         </Button>

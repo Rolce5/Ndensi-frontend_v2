@@ -1,15 +1,15 @@
-import React from 'react';
+import React from "react";
 import {
-  SafeAreaView,
-  ScrollView,
-  View,
-  Text,
-  Pressable,
   ActivityIndicator,
-} from 'react-native';
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { OnboardingHeader } from './OnboardingHeader';
-import { OnboardingProgress } from './OnboardingProgress';
+import { OnboardingHeader } from "./OnboardingHeader";
+import { OnboardingProgress } from "./OnboardingProgress";
 
 interface Props {
   title: string;
@@ -24,12 +24,12 @@ interface Props {
 }
 
 const STEP_LABELS = [
-  'Details',
-  'Services',
-  'Profiles',
-  'Verify',
-  'Documents',
-  'Finish',
+  "Details",
+  "Services",
+  "Profiles",
+  "Verify",
+  "Documents",
+  "Finish",
 ];
 
 export function OnboardingScreen({
@@ -38,13 +38,16 @@ export function OnboardingScreen({
   step,
   children,
   onContinue,
-  continueLabel = 'Continue',
+  continueLabel = "Continue",
   loading = false,
   disabled = false,
   showBack = true,
 }: Props) {
   return (
-    <SafeAreaView className="flex-1 bg-[#F7F8F5]" style={{ flex: 1 }}>
+    <SafeAreaView
+      className="flex-1 bg-[#F7F8F5]"
+      edges={["top", "right", "bottom", "left"]}
+    >
       <View className="flex-1" style={{ flex: 1 }}>
         <OnboardingHeader
           title={title}
@@ -83,9 +86,7 @@ export function OnboardingScreen({
               disabled={disabled || loading}
               onPress={onContinue}
               className={`h-14 rounded-2xl items-center justify-center ${
-                disabled || loading
-                  ? 'bg-[#A5B5A5]'
-                  : 'bg-[#1B5E20]'
+                disabled || loading ? "bg-[#A5B5A5]" : "bg-[#1B5E20]"
               }`}
             >
               {loading ? (

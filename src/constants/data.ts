@@ -1,21 +1,21 @@
 // import type { Job, Listing, Loc, Offering, RoleId, WasteReq, WasteTx, WaterOrder } from './types'
 
+import { Loc } from "@/types/loc";
 import { RoleId } from "@/types/role-id";
 
 // PROTOTYPE DATA — fictional records shaped after schema.ts. Not real backend data.
-// export const CURRENCY = 'XAF'
-// export const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(Math.round(n)).replace(/\u202f|\u00a0/g, ' ') + ' ' + CURRENCY
 
-// export const SAVED_LOCS: Loc[] = [
-//   { id: 'loc1', label: 'Home', locality: 'Tamdja, Bafoussam', landmark: 'Opposite the pharmacy', lat: 5.4737, lng: 10.4179 },
-//   { id: 'loc2', label: 'Shop', locality: 'Marché A, Bafoussam', landmark: 'Next to the bus stop', lat: 5.4781, lng: 10.4212 },
-//   { id: 'loc3', label: 'Family house', locality: 'Banengo, Bafoussam', lat: 5.4655, lng: 10.4098 },
-// ]
 
-// export const WATER_TYPES = [
-//   { id: 'TAP', en: 'Tap water' }, { id: 'BOREHOLE', en: 'Borehole' }, { id: 'SPRING', en: 'Spring water' },
-//   { id: 'MINERAL', en: 'Mineral water' }, { id: 'BOTTLED', en: 'Bottled water' }, { id: 'OTHER', en: 'Other' },
-// ] as const
+export const SAVED_LOCS: Loc[] = [
+  { id: 'loc1', label: 'Home', locality: 'Tamdja, Bafoussam', landmark: 'Opposite the pharmacy', lat: 5.4737, lng: 10.4179 },
+  { id: 'loc2', label: 'Shop', locality: 'Marché A, Bafoussam', landmark: 'Next to the bus stop', lat: 5.4781, lng: 10.4212 },
+  { id: 'loc3', label: 'Family house', locality: 'Banengo, Bafoussam', lat: 5.4655, lng: 10.4098 },
+]
+
+export const WATER_TYPES = [
+  { id: 'TAP', en: 'Tap water' }, { id: 'BOREHOLE', en: 'Borehole' }, { id: 'SPRING', en: 'Spring water' },
+  { id: 'MINERAL', en: 'Mineral water' }, { id: 'BOTTLED', en: 'Bottled water' }, { id: 'OTHER', en: 'Other' },
+] as const
 
 // export const OFFERINGS: Offering[] = [
 //   { id: 'of1', matchId: 'm1', providerId: 'p1', provider: 'Source Claire Distribution', verified: true, sourceName: 'Forage Tamdja', waterType: 'BOREHOLE', quality: 'PASSED', unit: 'LITER', price: 4, available: 8000, min: 100, max: 5000, delivery: true, pickup: true, distanceM: 900, rating: 4.7, reviews: 128, deliveryFee: 1000, x: 38, y: 44, etaMin: 25 },
@@ -58,17 +58,13 @@ import { RoleId } from "@/types/role-id";
 // ]
 
 // export const ORDERS: WaterOrder[] = [
-//   { id: 'o-seed1', ref: 'WO-2041', customer: 'Amina Nkeng', providerId: 'p1', provider: 'Source Claire Distribution', waterType: 'BOREHOLE', qty: 1000, unit: 'LITER', unitPrice: 4, waterTotal: 4000, deliveryFee: 1000, platformFee: 200, total: 5200, status: 'ACCEPTED', paymentStatus: 'NOT_REQUIRED', payment: 'Cash on delivery', location: 'Home · Tamdja', delivery: true, createdAt: 'Last week', confirmed: true, rated: 5, history: [{ to: 'PENDING_PROVIDER_ACCEPTANCE', at: 'Mon 08:10' }, { to: 'ACCEPTED', at: 'Mon 08:22' }] },
-//   { id: 'o-seed2', ref: 'WO-2013', customer: 'Amina Nkeng', providerId: 'p3', provider: 'Mama Joséphine Water', waterType: 'TAP', qty: 5, unit: 'JERRYCAN', unitPrice: 150, waterTotal: 750, deliveryFee: 500, platformFee: 40, total: 1290, status: 'REJECTED', paymentStatus: 'NOT_REQUIRED', payment: 'Cash on delivery', location: 'Shop · Marché A', delivery: true, createdAt: '2 weeks ago', history: [{ to: 'PENDING_PROVIDER_ACCEPTANCE', at: 'Tue 14:00' }, { to: 'REJECTED', at: 'Tue 14:30', reason: 'Out of stock' }] },
-// ]
+export const ORDERS = [
+  { id: 'o-seed1', ref: 'WO-2041', customer: 'Amina Nkeng', providerId: 'p1', provider: 'Source Claire Distribution', waterType: 'BOREHOLE', qty: 1000, unit: 'LITER', unitPrice: 4, waterTotal: 4000, deliveryFee: 1000, platformFee: 200, total: 5200, status: 'ACCEPTED', paymentStatus: 'NOT_REQUIRED', payment: 'Cash on delivery', location: 'Home · Tamdja', delivery: true, createdAt: 'Last week', confirmed: true, rated: 5, history: [{ to: 'PENDING_PROVIDER_ACCEPTANCE', at: 'Mon 08:10' }, { to: 'ACCEPTED', at: 'Mon 08:22' }] },
+  { id: 'o-seed2', ref: 'WO-2013', customer: 'Amina Nkeng', providerId: 'p3', provider: 'Mama Joséphine Water', waterType: 'TAP', qty: 5, unit: 'JERRYCAN', unitPrice: 150, waterTotal: 750, deliveryFee: 500, platformFee: 40, total: 1290, status: 'REJECTED', paymentStatus: 'NOT_REQUIRED', payment: 'Cash on delivery', location: 'Shop · Marché A', delivery: true, createdAt: '2 weeks ago', history: [{ to: 'PENDING_PROVIDER_ACCEPTANCE', at: 'Tue 14:00' }, { to: 'REJECTED', at: 'Tue 14:30', reason: 'Out of stock' }] },
+]
 
 // ORDERS.unshift({ id: 'o-seed3', ref: 'WO-2044', customer: 'Paul Tchoua', providerId: 'p1', provider: 'Source Claire Distribution', waterType: 'BOREHOLE', qty: 2000, unit: 'LITER', unitPrice: 4, waterTotal: 8000, deliveryFee: 1000, platformFee: 400, total: 9400, status: 'PENDING_PROVIDER_ACCEPTANCE', paymentStatus: 'PENDING', payment: 'MTN Mobile Money', location: 'Banengo, Bafoussam', delivery: true, createdAt: '10 min ago', history: [{ to: 'PENDING_PROVIDER_ACCEPTANCE', at: '10 min ago' }] })
 
-// export const JOBS: Job[] = [
-//   { id: 'j1', type: 'WASTE_PICKUP', from: 'Hôtel Ndensi Palace, Tamdja', to: 'BioGas Ouest, Djeleng', qty: 15, unit: 'BAG', status: 'OFFERED', fee: 4500, km: 6.2, offered: true, code: '4821', txId: 'wt-x' },
-//   { id: 'j2', type: 'WASTE_DELIVERY', from: 'Marché B, Bafoussam', to: 'EcoLoop Recyclers, Kamkop', qty: 250, unit: 'KILOGRAM', status: 'OFFERED', fee: 3200, km: 4.1, offered: true, code: '7305' },
-//   { id: 'j3', type: 'WATER_DELIVERY', from: 'Mont Bamboutos Fresh Plant', to: 'Banengo, Bafoussam', qty: 24, unit: 'BOTTLE', status: 'OFFERED', fee: 2800, km: 3.3, offered: true, code: '1190' },
-// ]
 
 export const NOTIFS = [
   { id: 'n1', title: 'Order accepted', body: 'Source Claire Distribution accepted your order WO-2041.', t: '2h', unread: true },
@@ -95,3 +91,4 @@ export const PERSONAS: { id: string; en: string; sub: string; roles: RoleId[] }[
   { id: 'agent', en: 'Kiosk agent', sub: 'KIOSK_AGENT', roles: ['KIOSK_AGENT'] },
   { id: 'admin', en: 'Platform staff', sub: 'ADMIN + analytics scope', roles: ['ADMIN', 'ANALYTICS'] },
 ]
+

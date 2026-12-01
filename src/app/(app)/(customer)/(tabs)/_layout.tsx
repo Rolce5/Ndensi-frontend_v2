@@ -1,17 +1,29 @@
-import { Bell, Home, List, Store, UserRound } from "lucide-react-native";
+import { Bell, Home, ReceiptText, Recycle, Store, UserRound } from "lucide-react-native";
 
-import { Tabs } from "expo-router";
+import { Tabs, useSegments } from "expo-router";
 
 
 export default function TabsLayout() {
+   const segments = useSegments();
+
+  const hideTabBar = segments.some((segment) =>
+    ["[id]", "transaction", "tracking", "confirmation", "rating", "create"].includes(
+      segment
+    )
+  );
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-
-        // tabBarActiveTintColor: colors.brand.water,
+        tabBarStyle: hideTabBar
+           // tabBarActiveTintColor: colors.brand.water,
 
         // tabBarInactiveTintColor: colors.text.secondary,
+          ? { display: "none" }
+          : {
+              backgroundColor: "#FFFFFF",
+              borderTopColor: "#E2E8E3",
+            },
       }}
     >
       <Tabs.Screen
@@ -31,22 +43,23 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => <Store color={color} size={size} />,
         }}
       />
+      
 
       <Tabs.Screen
-        name="activity"
+        name="orders"
         options={{
-          title: "Activity",
+          title: "Orders",
 
-          tabBarIcon: ({ color, size }) => <List color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => <ReceiptText color={color} size={size} />,
         }}
       />
 
       <Tabs.Screen
-        name="alerts"
+        name="waste"
         options={{
-          title: "Alerts",
+          title: "Waste",
 
-          tabBarIcon: ({ color, size }) => <Bell color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => <Recycle color={color} size={size} />,
         }}
       />
 

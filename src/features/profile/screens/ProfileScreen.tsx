@@ -211,7 +211,7 @@ export default function ProfileScreen() {
               tone="waste"
               title={t("profile.resumeVerification")}
               sub={t("profile.resumeVerificationHint")}
-              onClick={() =>
+              onPress={() =>
                 router.push("/(app)/organization/verification" as never)
               }
             />
@@ -220,17 +220,17 @@ export default function ProfileScreen() {
             icon="MapPin"
             tone="water"
             title={t("Saved locations")}
-            // onClick={() => router.push("/saved")}
+            // onPress={() => router.push("/saved")}
           />
           <Row
             icon="Bell"
             title={t("Notifications")}
-            // onClick={() => router.push("/notifications")}
+            // onPress={() => router.push("/notifications")}
           />
           <Row
             icon="Settings"
             title={t("Settings")}
-            // onClick={() => router.push("/settings")}
+            // onPress={() => router.push("/settings")}
           />
         </List>
         <List>
@@ -239,12 +239,12 @@ export default function ProfileScreen() {
             tone="gold"
             title={t("Report a problem")}
             sub={t("Open a complaint")}
-            // onClick={() => router.push("/complaint")}
+            // onPress={() => router.push("/complaint")}
           />
           <Row
             icon="LifeBuoy"
             title={t("Help and support")}
-            // onClick={() => router.push("/help")}
+            // onPress={() => router.push("/help")}
           />
         </List>
 

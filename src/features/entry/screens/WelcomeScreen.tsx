@@ -64,7 +64,7 @@ export default function WelcomeScreen() {
       {/* Navigation */}
       <Button
         tone="waste"
-        onClick={() => router.push('/onboarding')}
+        onPress={() => router.push('/onboarding')}
       >
         {t('entry.getStarted')}
       </Button>
@@ -73,7 +73,7 @@ export default function WelcomeScreen() {
 
       <Button
         variant="secondary"
-        onClick={() => router.replace('/(auth)/login')}
+        onPress={() => router.replace('/(auth)/login')}
       >
         {t('entry.alreadyHaveAccount')}
       </Button>

@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 
 import type { Tone } from '@/types';
+import { cn } from '@/utils/cn';
 
 type Props = {
   tone: Tone;
@@ -26,7 +27,7 @@ export function Hero({
 
   return (
     <View
-      className={`relative overflow-hidden rounded-3xl p-5 ${background} ${className}`}
+      className={cn('relative overflow-hidden rounded-3xl p-5 ',background, className)}
     >
       <View
         pointerEvents="none"

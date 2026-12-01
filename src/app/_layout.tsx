@@ -12,7 +12,7 @@ import { AuthProvider, useAuth } from "@/providers/AuthProvider";
 import { ActiveContextProvider } from "@/features/workspace/context/ActiveContextProvider";
 
 import type { ActiveContext } from "@/features/workspace/types/active-context.types";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 function RootNavigator() {
   const { user, isAuthenticated } = useAuth();
@@ -52,13 +52,21 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <BottomSheetModalProvider>
-          <AppProvider>
-            <AuthProvider>
-              <RootNavigator />
-            </AuthProvider>
-          </AppProvider>
-        </BottomSheetModalProvider>
+        <SafeAreaView
+          edges={["top", "right", "bottom", "left"]}
+           style={{
+        flex: 1,
+        backgroundColor: "#f6f8f5",
+      }}
+        >
+          <BottomSheetModalProvider>
+            <AppProvider>
+              <AuthProvider>
+                <RootNavigator />
+              </AuthProvider>
+            </AppProvider>
+          </BottomSheetModalProvider>
+        </SafeAreaView>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
