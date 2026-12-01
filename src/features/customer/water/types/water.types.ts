@@ -1,23 +1,13 @@
+import type { components } from "@/generated/schema";
+
 export type WaterType =
-  | "TAP"
-  | "BOREHOLE"
-  | "SPRING"
-  | "MINERAL"
-  | "BOTTLED"
-  | "OTHER";
-
-export type WaterUrgency = "STANDARD" | "URGENT" | "EMERGENCY";
-
+  components["schemas"]["CreateWaterRequestRequest"]["waterType"];
+export type WaterUrgency =
+  components["schemas"]["CreateWaterRequestRequest"]["urgency"];
+export type WaterUnit =
+  components["schemas"]["CreateWaterRequestRequest"]["unit"];
 export type WaterRequestChannel =
-  | "MOBILE"
-  | "WEB"
-  | "USSD"
-  | "SMS"
-  | "KIOSK"
-  | "API"
-  | "USSD";
-
-export type WaterUnit = "LITRE" | "JERRICAN" | "DRUM" | "TANK";
+  components["schemas"]["CreateWaterRequestRequest"]["channel"];
 
 export type WaterQuality = "PASSED" | "EXPIRED" | "NOT_TESTED";
 
@@ -88,26 +78,7 @@ export type WaterOrder = {
   createdAt: string;
 };
 
-export type CreateWaterRequestRequest = {
-  customerId: string;
-
-  waterType: WaterType;
-
-  quantity: number;
-
-  unit: WaterUnit;
-
-  urgency: WaterUrgency;
-
-  deliveryLocationId: string;
-
-  deliveryRequired: boolean;
-
-  channel: WaterRequestChannel;
-
-  expiresAt: string;
-};
-
-export type WaterRequestResponse = {
-  id: string
-}
+export type CreateWaterRequestRequest =
+  components["schemas"]["CreateWaterRequestRequest"];
+export type WaterRequestResponse =
+  components["schemas"]["WaterRequestResponse"];

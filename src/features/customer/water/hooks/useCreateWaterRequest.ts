@@ -10,7 +10,10 @@ export function useCreateWaterRequest() {
     mutationKey: ["create-water-request"],
 
     mutationFn: (payload: CreateWaterRequestRequest) =>
-      waterRequestApi.create(payload,     createIdempotencyKey("ndensi-water-request"),),
+      waterRequestApi.create(
+        payload,
+        createIdempotencyKey("ndensi-water-request"),
+      ),
 
     onSuccess: (request) => {
       queryClient.setQueryData(
@@ -18,7 +21,7 @@ export function useCreateWaterRequest() {
         request,
       );
 
-      queryClient.invalidateQueries({ 
+      queryClient.invalidateQueries({
         queryKey: ["water-requests"],
       });
     },

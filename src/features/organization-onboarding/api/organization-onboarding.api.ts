@@ -9,17 +9,10 @@ import type {
 } from '../types/organization.types';
 import type { components } from '@/generated/schema';
 import { apiClient } from '@/libs/client';
+import { getCountries as fetchCountries } from '@/features/location/api/location.api';
 
 export async function getCountries() {
-  const response = await apiClient.get<
-    components['schemas']['ApiResponseListCountryResponse']
-  >('/countries');
-
-  return (response.data.data ?? []).flatMap(country =>
-    country.id && country.name
-      ? [{ id: country.id, name: country.name }]
-      : [],
-  );
+  return fetchCountries();
 }
 
 export async function createOrganization(

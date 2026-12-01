@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -11,21 +11,45 @@ import { Chips } from "@/components/ui/Chips";
 import { Radios } from "@/components/ui/Radios";
 import { Icon } from "@/components/ui/Icon";
 import BottomSheetSelect, {
-  SelectOption,
+  type SelectOption,
 } from "@/components/ui/BottomSheetSelect";
 import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/Switch";
-import LocationField from "@/components/ui/LocationField";
-import { LocationSelection } from "../types/location.types";
+import { LocationField } from "@/components/ui/LocationField";
+import type { LocationSelection } from "@/features/location/types/location.types";
+import {
+  createLocation,
+  getCountries,
+  type CountryOption,
+} from "@/features/location/api/location.api";
+import { getCurrentCustomerProfile } from "@/features/onboarding/api/profile.api";
+import { createIdempotencyKey } from "@/utils/idempotency";
 import { useCreateWaterRequest } from "../hooks/useCreateWaterRequest";
+import type {
+  WaterType,
+  WaterUnit,
+  WaterUrgency,
+} from "../types/water.types";
 
-type WaterUnit = "LITER" | "JERRYCAN" | "CUBIC_METER" | "BOTTLE";
-
-type Urgency = "STANDARD" | "URGENT" | "EMERGENCY";
+const WATER_TYPE_VALUES: readonly WaterType[] = [
+  "TAP",
+  "BOREHOLE",
+  "SPRING",
+  "MINERAL",
+  "BOTTLED",
+  "OTHER",
+];
+const WATER_UNIT_VALUES: readonly WaterUnit[] = [
+  "LITER",
+  "CUBIC_METER",
+  "BOTTLE",
+  "JERRYCAN",
+];
 
 type RequestErrors = {
   qty?: string;
   loc?: string;
+  countryId?: string;
 };
 
 const UNIT_EN: Record<WaterUnit, string> = {
@@ -44,7 +68,13 @@ const EXPIRY_OPTIONS: SelectOption[] = [
   { id: "48", label: "48 hours" },
 ];
 
-const getDefaultUnit = (type: string): WaterUnit => {
+const isWaterType = (value: string): value is WaterType =>
+  WATER_TYPE_VALUES.some((waterType) => waterType === value);
+
+const isWaterUnit = (value: string): value is WaterUnit =>
+  WATER_UNIT_VALUES.some((unit) => unit === value);
+
+const getDefaultUnit = (type: WaterType): WaterUnit => {
   return type === "BOTTLED" || type === "MINERAL" ? "BOTTLE" : "LITER";
 };
 
@@ -67,7 +97,7 @@ const getDefaultQuantity = (unit: WaterUnit): number => {
   }
 };
 
-const getAvailableUnits = (type: string): WaterUnit[] => {
+const getAvailableUnits = (type: WaterType): WaterUnit[] => {
   return type === "BOTTLED"
     ? ["BOTTLE"]
     : ["LITER", "JERRYCAN", "CUBIC_METER", "BOTTLE"];
@@ -83,19 +113,26 @@ export function WaterRequestScreen() {
   }>();
 
   const initialType = Array.isArray(params.type) ? params.type[0] : params.type;
+  const startingType =
+    initialType && isWaterType(initialType) ? initialType : "BOREHOLE";
   const { createRequest, isLoading, error, isError } = useCreateWaterRequest();
-
-  const [type, setType] = useState(initialType || "BOREHOLE");
-
-  const [unit, setUnit] = useState<WaterUnit>(
-    getDefaultUnit(initialType || "BOREHOLE"),
+  const [countries, setCountries] = useState<CountryOption[]>([]);
+  const [countryLoadError, setCountryLoadError] = useState("");
+  const [countryId, setCountryId] = useState("");
+  const [persistedLocationId, setPersistedLocationId] = useState<string | null>(
+    null,
   );
+  const [submitError, setSubmitError] = useState("");
+
+  const [type, setType] = useState<WaterType>(startingType);
+
+  const [unit, setUnit] = useState<WaterUnit>(getDefaultUnit(startingType));
 
   const [qty, setQty] = useState(
-    getDefaultQuantity(getDefaultUnit(initialType || "BOREHOLE")),
+    getDefaultQuantity(getDefaultUnit(startingType)),
   );
 
-  const [urg, setUrg] = useState<Urgency>("STANDARD");
+  const [urg, setUrg] = useState<WaterUrgency>("STANDARD");
 
   const [delivery, setDelivery] = useState(true);
 
@@ -109,11 +146,40 @@ export function WaterRequestScreen() {
 
   const units = getAvailableUnits(type);
 
+  useEffect(() => {
+    let active = true;
+
+    getCountries()
+      .then((result) => {
+        if (active) {
+          setCountries(result);
+          if (result.length === 0) {
+            setCountryLoadError(t("No countries are available."));
+          }
+        }
+      })
+      .catch((caught: unknown) => {
+        if (active) {
+          setCountryLoadError(
+            caught instanceof Error
+              ? caught.message
+              : t("Unable to load countries."),
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [t]);
+
   /**
    * Handle water type selection.
    * Update the unit and quantity when the water type changes.
    */
   const handleTypeChange = (nextType: string) => {
+    if (!isWaterType(nextType)) return;
+
     setType(nextType);
 
     const nextUnit = getDefaultUnit(nextType);
@@ -128,10 +194,10 @@ export function WaterRequestScreen() {
    * Handle quantity unit selection.
    */
   const handleUnitChange = (nextUnit: string) => {
-    const selectedUnit = nextUnit as WaterUnit;
+    if (!isWaterUnit(nextUnit)) return;
 
-    setUnit(selectedUnit);
-    setQty(getDefaultQuantity(selectedUnit));
+    setUnit(nextUnit);
+    setQty(getDefaultQuantity(nextUnit));
 
     setErr((previous) => ({
       ...previous,
@@ -156,6 +222,8 @@ export function WaterRequestScreen() {
    */
   const handleLocationChange = (location: LocationSelection) => {
     setLoc(location);
+    setPersistedLocationId(null);
+    setSubmitError("");
 
     setErr((previous) => ({
       ...previous,
@@ -173,8 +241,12 @@ export function WaterRequestScreen() {
       errors.qty = t("Enter a quantity greater than zero");
     }
 
-    if (delivery && !loc) {
-      errors.loc = t("Choose a delivery location");
+    if (!loc) {
+      errors.loc = t("Choose a service location");
+    }
+
+    if (!countryId) {
+      errors.countryId = t("Choose the location country");
     }
 
     setErr(errors);
@@ -183,27 +255,62 @@ export function WaterRequestScreen() {
       return;
     }
 
-    const payload = {
-      type,
-      unit,
-      qty,
-      urg,
-      delivery,
-      loc: delivery ? loc : null,
-      exp,
-    };
+    setSubmitError("");
 
     try {
-      // const response = await createRequest(payload);
+      if (!loc || !countryId) {
+        throw new Error(t("Choose a service location and country."));
+      }
+
+      const customer = await getCurrentCustomerProfile();
+      if (!customer.id) {
+        throw new Error(t("The customer profile response did not include an ID."));
+      }
+
+      let deliveryLocationId = persistedLocationId;
+
+      if (!deliveryLocationId) {
+        const location = await createLocation(
+          {
+            countryId,
+            label: loc.label || undefined,
+            localityName: loc.locality || undefined,
+            landmark: loc.landmark || undefined,
+            coordinates: {
+              latitude: loc.latitude,
+              longitude: loc.longitude,
+            },
+          },
+          createIdempotencyKey("ndensi-water-location"),
+        );
+        deliveryLocationId = location.id;
+        setPersistedLocationId(location.id);
+      }
+
+      const request = await createRequest({
+        customerId: customer.id,
+        waterType: type,
+        quantity: qty,
+        unit,
+        urgency: urg,
+        deliveryLocationId,
+        deliveryRequired: delivery,
+        channel: "MOBILE",
+        expiresAt: new Date(
+          Date.now() + Number(exp) * 60 * 60 * 1000,
+        ).toISOString(),
+      });
 
       router.push({
         pathname: "/(app)/(customer)/water/[id]/providers",
-        params: {
-          id: 1,
-        },
+        params: { id: request.id },
       });
-    } catch (error) {
-      console.error(error);
+    } catch (caught: unknown) {
+      setSubmitError(
+        caught instanceof Error
+          ? caught.message
+          : t("Unable to create the water request."),
+      );
     }
   };
 
@@ -211,7 +318,7 @@ export function WaterRequestScreen() {
     <Screen
       title={t("Water request")}
       footer={
-        <Button tone="water" onPress={handleSubmit}>
+        <Button tone="water" onPress={handleSubmit} loading={isLoading}>
           <Icon name="Search" size={14} color="#FFFFFF" />
           <Text className="text-sm font-semibold text-white">
             {t("Find providers")}
@@ -221,6 +328,15 @@ export function WaterRequestScreen() {
     >
       {/* Water type */}
       <WaterTypeSelector value={type} onChange={handleTypeChange} />
+
+      {submitError || (isError && error) ? (
+        <Text accessibilityRole="alert" className="mb-4 text-[13px] text-bad">
+          {submitError ||
+            (error instanceof Error
+              ? error.message
+              : t("Unable to create the water request."))}
+        </Text>
+      ) : null}
 
       {/* Quantity */}
       <View className="mb-2">
@@ -319,16 +435,36 @@ export function WaterRequestScreen() {
         />
       </View>
 
-      {/* Delivery location */}
-      {delivery && (
-        <LocationField
-          label={t("Delivery location")}
-          value={loc}
-          onChange={handleLocationChange}
-          error={err.loc}
-          tone="water"
-        />
-      )}
+      {/* A service location is required by the water-request contract for delivery and pickup. */}
+      <BottomSheetSelect
+        label="Country"
+        value={countryId}
+        options={countries.map((country) => ({
+          id: country.id,
+          label: country.name,
+        }))}
+        onChange={(id) => {
+          setCountryId(id);
+          setPersistedLocationId(null);
+          setErr((previous) => ({ ...previous, countryId: undefined }));
+        }}
+        error={
+          err.countryId ||
+          (countryLoadError ? t("Unable to load countries.") : undefined)
+        }
+        tone="water"
+        placeholder="Select country"
+      />
+      {countryLoadError ? (
+        <Text className="mb-3 text-[13px] text-bad">{countryLoadError}</Text>
+      ) : null}
+      <LocationField
+        label={delivery ? t("Delivery location") : t("Pickup location")}
+        value={loc}
+        onChange={handleLocationChange}
+        error={err.loc}
+        tone="water"
+      />
 
       {/* Request expiry */}
       <View className="mb-5">
