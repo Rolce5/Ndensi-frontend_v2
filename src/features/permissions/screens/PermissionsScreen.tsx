@@ -95,7 +95,7 @@ export default function PermissionsScreen() {
         </Text>
       </View>
 
-      <Button tone={current.tone} onClick={() => void continueFlow(true)}>
+      <Button tone={current.tone} onPress={() => void continueFlow(true)}>
         {t(current.allow)}
       </Button>
 

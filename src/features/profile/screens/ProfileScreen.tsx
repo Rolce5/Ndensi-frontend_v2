@@ -260,7 +260,7 @@ export default function ProfileScreen() {
           icon="LogOut"
           loading={signingOut}
           disabled={signingOut}
-          onClick={confirmSignOut}
+          onPress={confirmSignOut}
         >
           {t("profile.signOut")}
         </Button>

@@ -1,72 +1,90 @@
-import { convertQty, num, UNIT_EN, WT_EN } from "@/utils/utils";
-import { useMemo, useState } from "react";
-import { OFFERINGS } from "../data";
-import { Offering, WaterSort } from "../types/water.types";
-import { Button } from "@/components/ui/Button";
-import { Empty, SkeletonList } from "@/components/ui/feedback";
-import { ProviderRow } from "../components/ProviderRow";
 import { Alert } from "@/components/ui/Alert";
-import Chips from "@/components/ui/Chips";
-import { View, Text, Pressable } from "react-native";
+import { Button } from "@/components/ui/Button";
+import { Chips } from "@/components/ui/Chips";
+import { Empty, SkeletonList } from "@/components/ui/feedback";
+import { num, UNIT_EN, WT_EN } from "@/utils/utils";
+import { useMemo, useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { ProviderRow } from "../components/ProviderRow";
+import { Offering, WaterRequest, WaterSort } from "../types/water.types";
 
+import { Screen } from "@/components/layout/Screen";
+import { MapView } from "@/components/map";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { Tabs } from "@/components/ui/Tabs";
+import { router, useLocalSearchParams } from "expo-router";
 import {
   CircleSlash,
   ShieldAlert,
   ShieldCheck,
   ShieldQuestion,
 } from "lucide-react-native";
-import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Screen } from "@/components/layout/Screen";
-import Tabs from "@/components/ui/Tabs";
-import { MapView } from "@/components/map";
-import { priceFor } from "../utils/water.utils";
-import { useFakeLoad } from "@/hooks/useFakeLoad";
-import { useWaterRequestMatchingProviders } from "../hooks/useWaterRequestMatchingProviders";
 import { useWaterRequest } from "../hooks/useWaterRequest";
+import { useWaterRequestMatchingProviders } from "../hooks/useWaterRequestMatchingProviders";
+import { priceFor } from "../utils/water.utils";
+import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 
 export default function WaterProvidersScreen() {
   const { t } = useTranslation();
-  const offline = true;
-    const { id } = useLocalSearchParams<{ id: string }>();
+  const { isOffline: offline } = useNetworkStatus();
+  const { id } = useLocalSearchParams<{ id: string }>();
 
-      const {
+  const {
     request,
     isLoading: requestLoading,
     isError: requestError,
+    error: requestQueryError,
     refetch: refetchRequest,
   } = useWaterRequest(id);
 
-  // const {
-  //   providers,
-  //   isLoading: providersLoading,
-  //   isError: providersError,
-  //   refetch: refetchProviders,
-  //   isEmpty,
-  // } = useWaterRequestMatchingProviders
+  const {
+    providers,
+    isLoading: providersLoading,
+    isError: providersError,
+    error: providersQueryError,
+    refetch: refetchProviders,
+  } = useWaterRequestMatchingProviders(id);
 
   const [view, setView] = useState<"list" | "map">("list");
   const [sort, setSort] = useState<WaterSort>("near");
-
   const [verifiedOnly, setVO] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
-
   const [sel, setSel] = useState<string | null>(null);
-  const [retry, setRetry] = useState(0);
 
- (id);
-  const loading = useFakeLoad(1100, retry);
+  const req = useMemo<WaterRequest>(
+    () => ({
+      type: request?.waterType ?? "OTHER",
+      qty: request?.quantity ?? 1,
+      unit: request?.unit ?? "LITER",
+      delivery: request?.deliveryRequired ?? true,
+    }),
+    [request],
+  );
   const list = useMemo(() => {
-    // let r = OFFERINGS.filter(
-    //   (o) =>
-    //     (req.type === "OTHER" ||
-    //       o.waterType === req.type ||
-    //       (req.type === "TAP" && false)) &&
-    //     (!req.delivery || o.delivery) &&
-    //     (req.delivery || o.pickup),
-    // );
-    let r = OFFERINGS;
+    let r: Offering[] = providers.map((provider) => ({
+      id: provider.offeringId ?? provider.id ?? "",
+      provider: provider.providerDisplayName ?? "Water provider",
+      providerType: "ORGANIZATION",
+      waterType: req.type,
+      sourceName: provider.providerDisplayName ?? "Water source",
+      unit: req.unit,
+      price: provider.unitPrice ?? 0,
+      deliveryFee: provider.estimatedDeliveryFee ?? 0,
+      available: Number.MAX_SAFE_INTEGER,
+      min: 0,
+      max: Number.MAX_SAFE_INTEGER,
+      distanceM: provider.distanceMeters ?? 0,
+      etaMin: 30,
+      rating: 0,
+      reviews: 0,
+      verified: true,
+      quality: "NOT_TESTED",
+      delivery: req.delivery,
+      pickup: !req.delivery,
+      x: 0,
+      y: 0,
+    }));
     if (verifiedOnly) r = r.filter((o) => o.verified);
     const est = (o: Offering) => {
       const p = priceFor(o, req);
@@ -79,16 +97,7 @@ export default function WaterProvidersScreen() {
           ? est(a) - est(b)
           : b.rating - a.rating,
     );
-  }, [req, sort, verifiedOnly]);
-  const toggle = (id: string) =>
-    setCmp((c) =>
-      c.includes(id)
-        ? c.filter((x) => x !== id)
-        : c.length < 3
-          ? [...c, id]
-          : c,
-    );
-
+  }, [providers, req, sort, verifiedOnly]);
   function toggleCompare(id: string) {
     setCompareIds((current) => {
       if (current.includes(id)) {
@@ -104,23 +113,35 @@ export default function WaterProvidersScreen() {
   }
 
   const chosen = list.find((o) => o.id === sel);
+  const loading = requestLoading || providersLoading;
+
+  function openOffer(offering: Offering) {
+    router.push({
+      pathname: "/(app)/(customer)/water/offer",
+      params: {
+        requestId: id,
+        offeringId: offering.id,
+      },
+    });
+  }
+
+  function openComparison() {
+    router.push({
+      pathname: "/(app)/(customer)/water/compare",
+      params: {
+        requestId: id,
+        offeringIds: compareIds.join(","),
+      },
+    });
+  }
   return (
     <Screen
       title={t("Nearby providers")}
-      // sub={`${num(req.qty)} ${t(UNIT_EN[req.unit])} · ${t(WT_EN(req.type))}`}
+      sub={`${num(req.qty)} ${t(UNIT_EN[req.unit])} · ${t(WT_EN(req.type))}`}
       pad={false}
       footer={
         compareIds.length >= 2 ? (
-          <Button
-            tone="water"
-            icon="GitCompare"
-             onPress={() =>
-        router.push("/(app)/(customer)/water/compare", {
-          req,
-          ids: compareIds,
-        })
-      }
-          >
+          <Button tone="water" icon="GitCompare" onPress={openComparison}>
             {t("Compare")} ({compareIds.length})
           </Button>
         ) : undefined
@@ -130,7 +151,7 @@ export default function WaterProvidersScreen() {
         <Tabs
           tone="water"
           value={view}
-          onChange={setView}
+          onChange={(value) => setView(value as "list" | "map")}
           options={[
             { id: "list", label: t("List") },
             { id: "map", label: t("Map") },
@@ -139,7 +160,7 @@ export default function WaterProvidersScreen() {
         <Chips
           tone="water"
           value={sort}
-          onChange={setSort}
+          onChange={(value) => setSort(value as WaterSort)}
           options={[
             { id: "near", label: t("Nearest") },
             { id: "cheap", label: t("Cheapest") },
@@ -163,6 +184,29 @@ export default function WaterProvidersScreen() {
         <View className="px-4">
           <SkeletonList n={4} />
         </View>
+      ) : requestError || providersError ? (
+        <Empty
+          icon="CircleAlert"
+          title={t("Unable to load providers")}
+          body={
+            requestQueryError instanceof Error
+              ? requestQueryError.message
+              : providersQueryError instanceof Error
+                ? providersQueryError.message
+                : t("Unable to load providers")
+          }
+          action={
+            <Button
+              tone="water"
+              onPress={() => {
+                void refetchRequest();
+                void refetchProviders();
+              }}
+            >
+              {t("Try again")}
+            </Button>
+          }
+        />
       ) : list.length === 0 ? (
         <Empty
           icon="SearchX"
@@ -201,16 +245,7 @@ export default function WaterProvidersScreen() {
             }))}
             selected={sel ?? undefined}
             onSelect={(marker) => setSel(marker.id)}
-            // initialRegion={
-            //   req.loc
-            //     ? {
-            //         latitude: req.loc.latitude,
-            //         longitude: req.loc.longitude,
-            //         latitudeDelta: 0.04,
-            //         longitudeDelta: 0.04,
-            //       }
-            //     : undefined
-            // }
+            initialRegion={undefined}
             showControls
             showUserLocation
           />
@@ -221,23 +256,17 @@ export default function WaterProvidersScreen() {
                 est={
                   priceFor(chosen, req).water + priceFor(chosen, req).delivery
                 }
-                onPress={() => router.push("water.offer", { req, o: chosen })}
+                onPress={() => openOffer(chosen)}
               />
               <View className="px-4 pb-3 flex gap-2">
                 <Button
                   small
                   variant="secondary"
-                  onPress={() =>
-                    router.push("water.provider", { o: chosen, req })
-                  }
+                  onPress={() => openOffer(chosen)}
                 >
                   {t("Profile")}
                 </Button>
-                <Button
-                  small
-                  tone="water"
-                  onPress={() => router.push("water.offer", { req, o: chosen })}
-                >
+                <Button small tone="water" onPress={() => openOffer(chosen)}>
                   {t("View offer")}
                 </Button>
               </View>
@@ -250,11 +279,14 @@ export default function WaterProvidersScreen() {
             {list.map((o) => {
               const p = priceFor(o, req);
               return (
-                <View key={o.id} className={` ${!p.within ? "opacity-70" : ""}`}>
+                <View
+                  key={o.id}
+                  className={` ${!p.within ? "opacity-70" : ""}`}
+                >
                   <ProviderRow
                     o={o}
                     est={p.ok ? p.water + p.delivery : undefined}
-                    onPress={() => router.push("water.offer", { req, o })}
+                    onPress={() => openOffer(o)}
                   />
                   <View className="px-4 pb-3 flex items-center gap-2 flex-wrap">
                     {o.quality === "EXPIRED" && (
@@ -288,19 +320,19 @@ export default function WaterProvidersScreen() {
                     <View className="flex-1" />
 
                     <Pressable
-                      onPress={() => toggleCompare(offering.id)}
+                      onPress={() => toggleCompare(o.id)}
                       className={`rounded-lg border px-3 py-2 ${
-                        selected
+                        compareIds.includes(o.id)
                           ? "border-aqua bg-aqua"
                           : "border-line bg-white"
                       }`}
                     >
                       <Text
                         className={`text-xs font-semibold ${
-                          selected ? "text-white" : "text-mute"
+                          compareIds.includes(o.id) ? "text-white" : "text-mute"
                         }`}
                       >
-                        {selected ? "Added" : "Compare"}
+                        {compareIds.includes(o.id) ? "Added" : "Compare"}
                       </Text>
                     </Pressable>
                   </View>

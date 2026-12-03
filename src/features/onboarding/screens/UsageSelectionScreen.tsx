@@ -163,7 +163,7 @@ export default function UsageSelectionScreen() {
           tone="waste"
           loading={saving}
           disabled={!choice || saving}
-          onClick={() => void continueSetup()}
+          onPress={() => void continueSetup()}
         >
           {t("onboarding.continue")}
         </Button>

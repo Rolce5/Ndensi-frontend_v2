@@ -38,7 +38,7 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# generated/
+generated
 
 
 example

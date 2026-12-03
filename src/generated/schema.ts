@@ -1524,6 +1524,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * Get water orders
+         * @description Returns water orders accessible to the authenticated user.
+         */
         get: operations["list_1"];
         put?: never;
         post?: never;
@@ -1582,6 +1586,56 @@ export interface paths {
          *     - the recipient provider.
          */
         get: operations["getWasteTransaction"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/waste/requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a waste request
+         * @description Retrieves a single waste request by its ID.
+         *
+         *     Only the producer who manages the associated
+         *     listing, an authorized organization manager,
+         *     or an authorized platform administrator can
+         *     retrieve the request.
+         */
+        get: operations["getWasteRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/waste/listings/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get my waste listings
+         * @description Returns waste listings belonging to customer profiles
+         *     and organizations managed by the authenticated user.
+         *
+         *     OPEN includes OPEN and PARTIALLY_FULFILLED listings.
+         *     PAUSED includes PAUSED listings.
+         *     CLOSED includes FULFILLED and CLOSED listings.
+         */
+        get: operations["findMyListings"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2578,68 +2632,26 @@ export interface components {
             /** Format: date-time */
             occurredAt?: string;
         };
-        /**
-         * @description Authoritative snapshot of an accepted Waste
-         *     marketplace transaction.
-         */
-        WasteTransactionResponse: {
+        /** @description Important transaction lifecycle timestamps. */
+        WasteTransactionLifecycle: {
             /**
-             * Format: uuid
-             * @description Transaction ID
+             * Format: date-time
+             * @description Transaction acceptance timestamp
              */
-            id?: string;
+            acceptedAt?: string;
             /**
-             * Format: uuid
-             * @description Accepted waste request ID
+             * Format: date-time
+             * @description Transaction cancellation timestamp
              */
-            requestId?: string;
+            cancelledAt?: string;
             /**
-             * Format: uuid
-             * @description Source waste listing ID
+             * Format: date-time
+             * @description Transaction completion timestamp
              */
-            listingId?: string;
-            /**
-             * Format: uuid
-             * @description Individual producer customer ID
-             */
-            producerCustomerId?: string;
-            /**
-             * Format: uuid
-             * @description Organization producer ID
-             */
-            producerOrganizationId?: string;
-            /**
-             * Format: uuid
-             * @description Recipient provider profile ID
-             */
-            recipientProviderId?: string;
-            /**
-             * @description Recipient provider display name
-             * @example Buea Green Recycling
-             */
-            recipientDisplayName?: string;
-            /**
-             * Format: uuid
-             * @description Waste category ID
-             */
-            categoryId?: string;
-            /**
-             * @description Economic transaction mode
-             * @example SALE
-             * @enum {string}
-             */
-            transactionMode?: "SALE" | "FREE" | "COLLECTION_SERVICE";
-            /**
-             * @description Accepted waste quantity
-             * @example 100
-             */
-            quantity?: number;
-            /**
-             * @description Waste measurement unit
-             * @example KILOGRAM
-             * @enum {string}
-             */
-            unit?: "KILOGRAM" | "TONNE" | "LITER" | "CUBIC_METER" | "ITEM" | "BAG";
+            completedAt?: string;
+        };
+        /** @description Financial snapshot of the waste transaction. */
+        WasteTransactionPricing: {
             /**
              * @description Currency code
              * @example XAF
@@ -2651,43 +2663,126 @@ export interface components {
              */
             unitPrice?: number;
             /**
-             * @description Material amount owed by the recipient in SALE mode.
+             * @description Material amount owed by recipient in SALE mode
              * @example 10000
              */
             materialAmount?: number;
             /**
-             * @description Collection-service fee owed by producer in
-             *     COLLECTION_SERVICE mode.
+             * @description Collection-service fee owed by producer in COLLECTION_SERVICE mode
              * @example 0
              */
             collectionFee?: number;
             /**
-             * @description Amount currently owed by the recipient.
+             * @description Amount currently owed by recipient
              * @example 10000
              */
             recipientAmountDue?: number;
             /**
-             * @description Amount currently owed by the producer.
+             * @description Amount currently owed by producer
              * @example 0
              */
             producerAmountDue?: number;
+        };
+        /** @description Producer information. */
+        WasteTransactionProducer: {
+            /**
+             * Format: uuid
+             * @description Individual producer customer ID
+             */
+            customerId?: string;
+            /**
+             * Format: uuid
+             * @description Organization producer ID
+             */
+            organizationId?: string;
+        };
+        /** @description Accepted waste quantity and measurement unit. */
+        WasteTransactionQuantity: {
+            /**
+             * @description Accepted waste quantity
+             * @example 100
+             */
+            amount?: number;
+            /**
+             * @description Waste measurement unit
+             * @example KILOGRAM
+             * @enum {string}
+             */
+            unit?: "KILOGRAM" | "TONNE" | "LITER" | "CUBIC_METER" | "ITEM" | "BAG";
+        };
+        /** @description Recipient provider information. */
+        WasteTransactionRecipient: {
+            /**
+             * Format: uuid
+             * @description Recipient provider profile ID
+             */
+            providerId?: string;
+            /**
+             * @description Recipient provider display name
+             * @example Buea Green Recycling
+             */
+            displayName?: string;
+        };
+        /**
+         * @description Authoritative snapshot of an accepted Waste
+         *     marketplace transaction.
+         */
+        WasteTransactionResponse: {
+            /**
+             * Format: uuid
+             * @description Transaction ID
+             */
+            id?: string;
+            /** @description Transaction reference */
+            transactionReference?: string;
+            /**
+             * Format: uuid
+             * @description Accepted waste request ID
+             */
+            requestId?: string;
+            /**
+             * Format: uuid
+             * @description Source waste listing ID
+             */
+            listingId?: string;
+            /** @description Producer information */
+            producer?: components["schemas"]["WasteTransactionProducer"];
+            /** @description Recipient provider information */
+            recipient?: components["schemas"]["WasteTransactionRecipient"];
+            /**
+             * Format: uuid
+             * @description Waste category ID
+             */
+            categoryId?: string;
+            /**
+             * @description Economic transaction mode
+             * @example SALE
+             * @enum {string}
+             */
+            transactionMode?: "SALE" | "FREE" | "COLLECTION_SERVICE";
+            /** @description Accepted waste quantity */
+            quantity?: components["schemas"]["WasteTransactionQuantity"];
+            /** @description Transaction financial information */
+            pricing?: components["schemas"]["WasteTransactionPricing"];
             /**
              * @description Current Waste transaction status
              * @example PENDING_FULFILLMENT
              * @enum {string}
              */
             status?: "PENDING_FULFILLMENT" | "COMPLETED" | "CANCELLED";
-            /** Format: date-time */
-            acceptedAt?: string;
-            /** Format: date-time */
-            cancelledAt?: string;
-            /** Format: date-time */
-            completedAt?: string;
+            /** @description Transaction lifecycle timestamps */
+            lifecycle?: components["schemas"]["WasteTransactionLifecycle"];
             /** @description Complete transaction status history */
             history?: components["schemas"]["WasteTransactionHistoryResponse"][];
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Transaction creation timestamp
+             */
             createdAt?: string;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description Optimistic locking version
+             */
             version?: number;
         };
         ApiResponseWasteRequestResponse: {
@@ -2697,18 +2792,7 @@ export interface components {
             /** Format: date-time */
             timestamp?: string;
         };
-        WasteRequestResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            listingId?: string;
-            /** Format: uuid */
-            requesterProviderId?: string;
-            requesterDisplayName?: string;
-            requestedQuantity?: number;
-            message?: string;
-            /** @enum {string} */
-            status?: "PENDING" | "ACCEPTED" | "REJECTED" | "EXPIRED";
+        WasteRequestLifecycleResponse: {
             /** Format: date-time */
             expiresAt?: string;
             /** Format: date-time */
@@ -2717,8 +2801,46 @@ export interface components {
             rejectedAt?: string;
             /** Format: date-time */
             expiredAt?: string;
+        };
+        WasteRequestQuantityResponse: {
+            amount?: number;
+            /** @enum {string} */
+            unit?: "KILOGRAM" | "TONNE" | "LITER" | "CUBIC_METER" | "ITEM" | "BAG";
+        };
+        WasteRequestResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            listingId?: string;
+            requester?: components["schemas"]["WasteRequesterResponse"];
+            quantity?: components["schemas"]["WasteRequestQuantityResponse"];
+            message?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "ACCEPTED" | "REJECTED" | "EXPIRED";
+            lifecycle?: components["schemas"]["WasteRequestLifecycleResponse"];
+            /** @description Transaction created from this request, if accepted. Null when no transaction exists. */
+            transaction?: components["schemas"]["WasteRequestTransactionResponse"];
             /** Format: date-time */
             createdAt?: string;
+        };
+        /** @description Lightweight reference to the transaction created from an accepted waste request. */
+        WasteRequestTransactionResponse: {
+            /**
+             * Format: uuid
+             * @description Transaction ID
+             */
+            id?: string;
+            /**
+             * @description Current transaction status
+             * @example PENDING_FULFILLMENT
+             * @enum {string}
+             */
+            status?: "PENDING_FULFILLMENT" | "COMPLETED" | "CANCELLED";
+        };
+        WasteRequesterResponse: {
+            /** Format: uuid */
+            providerId?: string;
+            displayName?: string;
         };
         /**
          * @description Request for creating a Waste marketplace listing.
@@ -2826,6 +2948,14 @@ export interface components {
             /** Format: date-time */
             timestamp?: string;
         };
+        WasteCategoryResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            parentId?: string;
+            code?: string;
+            name?: string;
+        };
         WasteListingMediaResponse: {
             /** Format: uuid */
             id?: string;
@@ -2839,27 +2969,15 @@ export interface components {
         WasteListingResponse: {
             /** Format: uuid */
             id?: string;
-            /** Format: uuid */
-            producerCustomerId?: string;
-            /** Format: uuid */
-            producerOrganizationId?: string;
-            /** Format: uuid */
-            categoryId?: string;
-            categoryCode?: string;
-            categoryName?: string;
+            producer?: components["schemas"]["WasteProducerResponse"];
+            category?: components["schemas"]["WasteCategoryResponse"];
             title?: string;
             description?: string;
             /** @enum {string} */
             transactionMode?: "SALE" | "FREE" | "COLLECTION_SERVICE";
-            quantity?: number;
-            availableQuantity?: number;
-            /** @enum {string} */
-            unit?: "KILOGRAM" | "TONNE" | "LITER" | "CUBIC_METER" | "ITEM" | "BAG";
-            /** Format: uuid */
-            locationId?: string;
-            currencyCode?: string;
-            unitPrice?: number;
-            collectionFee?: number;
+            quantity?: components["schemas"]["WasteQuantityResponse"];
+            pricing?: components["schemas"]["WastePricingResponse"];
+            location?: components["schemas"]["WasteLocationResponse"];
             pickupRequired?: boolean;
             /** @enum {string} */
             status?: "OPEN" | "PAUSED" | "PARTIALLY_FULFILLED" | "FULFILLED" | "CLOSED";
@@ -2868,6 +2986,38 @@ export interface components {
             createdAt?: string;
             /** Format: int64 */
             version?: number;
+        };
+        WasteLocationResponse: {
+            /** Format: uuid */
+            id?: string;
+            label?: string;
+            locality?: string;
+            city?: string;
+            region?: string;
+            country?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+        };
+        WastePricingResponse: {
+            currencyCode?: string;
+            unitPrice?: number;
+            collectionFee?: number;
+        };
+        WasteProducerResponse: {
+            /** @enum {string} */
+            type?: "CUSTOMER" | "ORGANIZATION";
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            verified?: boolean;
+        };
+        WasteQuantityResponse: {
+            total?: number;
+            available?: number;
+            /** @enum {string} */
+            unit?: "KILOGRAM" | "TONNE" | "LITER" | "CUBIC_METER" | "ITEM" | "BAG";
         };
         /**
          * @description Request submitted by a qualified provider for
@@ -2995,15 +3145,14 @@ export interface components {
             empty?: boolean;
             null?: boolean;
             float?: boolean;
-            integralNumber?: boolean;
-            floatingPointNumber?: boolean;
+            valueNode?: boolean;
+            container?: boolean;
+            missingNode?: boolean;
+            object?: boolean;
+            number?: boolean;
             /** @enum {string} */
             nodeType?: "ARRAY" | "BINARY" | "BOOLEAN" | "MISSING" | "NULL" | "NUMBER" | "OBJECT" | "POJO" | "STRING";
             string?: boolean;
-            missingNode?: boolean;
-            valueNode?: boolean;
-            container?: boolean;
-            object?: boolean;
             short?: boolean;
             double?: boolean;
             bigDecimal?: boolean;
@@ -3012,10 +3161,11 @@ export interface components {
             textual?: boolean;
             boolean?: boolean;
             binary?: boolean;
-            number?: boolean;
             pojo?: boolean;
             int?: boolean;
             long?: boolean;
+            integralNumber?: boolean;
+            floatingPointNumber?: boolean;
             embeddedValue?: boolean;
         };
         /** @description One persistent offline operation queued by the mobile client. */
@@ -4435,6 +4585,27 @@ export interface components {
             first?: boolean;
             last?: boolean;
         };
+        /** @description API response containing waste listing requests */
+        WasteRequestListApiResponse: {
+            /**
+             * @description Whether the request succeeded
+             * @example true
+             */
+            success?: boolean;
+            /**
+             * @description Response message
+             * @example Request completed successfully
+             */
+            message?: string;
+            /** @description List of waste requests */
+            data?: components["schemas"]["WasteRequestResponse"][];
+            /**
+             * Format: date-time
+             * @description Response timestamp
+             * @example 2026-12-02T17:30:00Z
+             */
+            timestamp?: string;
+        };
         ApiResponseListWasteRequestResponse: {
             success?: boolean;
             message?: string;
@@ -4442,20 +4613,26 @@ export interface components {
             /** Format: date-time */
             timestamp?: string;
         };
+        ListingCountsResponse: {
+            /** Format: int64 */
+            open?: number;
+            /** Format: int64 */
+            paused?: number;
+            /** Format: int64 */
+            closed?: number;
+            /** Format: int64 */
+            total?: number;
+        };
+        MyWasteListingsResponse: {
+            listings?: components["schemas"]["PagedResponseWasteListingResponse"];
+            counts?: components["schemas"]["ListingCountsResponse"];
+        };
         ApiResponseListWasteCategoryResponse: {
             success?: boolean;
             message?: string;
             data?: components["schemas"]["WasteCategoryResponse"][];
             /** Format: date-time */
             timestamp?: string;
-        };
-        WasteCategoryResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            parentId?: string;
-            code?: string;
-            name?: string;
         };
         ApiResponseUserResponse: {
             success?: boolean;
@@ -5779,7 +5956,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListWasteRequestResponse"];
+                    "application/json": components["schemas"]["WasteRequestListApiResponse"];
                 };
             };
             /** @description Authentication required */
@@ -8020,8 +8197,21 @@ export interface operations {
     list_1: {
         parameters: {
             query?: {
-                customerId?: string;
-                providerId?: string;
+                /**
+                 * @description Order perspective
+                 * @example CUSTOMER
+                 */
+                perspective?: "CUSTOMER" | "PROVIDER";
+                /**
+                 * @description Order status group
+                 * @example ACTIVE
+                 */
+                statusGroup?: "ACTIVE" | "PAST";
+                /**
+                 * @description Specific order status
+                 * @example ACCEPTED
+                 */
+                status?: "PENDING_PROVIDER_ACCEPTANCE" | "ACCEPTED" | "REJECTED" | "CANCELLED" | "EXPIRED";
                 page?: number;
                 size?: number;
             };
@@ -8132,6 +8322,55 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseWasteTransactionResponse"];
+                };
+            };
+        };
+    };
+    getWasteRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Waste request ID */
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseWasteRequestResponse"];
+                };
+            };
+        };
+    };
+    findMyListings: {
+        parameters: {
+            query?: {
+                categoryId?: string;
+                mode?: "SALE" | "FREE" | "COLLECTION_SERVICE";
+                statusGroup?: "OPEN" | "PAUSED" | "CLOSED";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MyWasteListingsResponse"];
                 };
             };
         };

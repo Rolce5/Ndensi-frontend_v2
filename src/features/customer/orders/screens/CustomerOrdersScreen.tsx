@@ -1,79 +1,44 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { Screen } from "@/components/layout/Screen";
+import { Button } from "@/components/ui/Button";
 import { Empty, SkeletonList } from "@/components/ui/feedback";
 import { Status } from "@/components/ui/Status";
-import { Button } from "@/components/ui/Button";
 
-import { num, UNIT_EN } from "@/utils/utils";
 import { fmt } from "@/utils/formatAmount";
+import { num, UNIT_EN } from "@/utils/utils";
 
-import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
-import { ORDERS } from "@/constants/data";
-
-type OrderTab = "active" | "past";
+import { useTranslation } from "react-i18next";
+import { useWaterOrders } from "../hooks/useWaterOrders";
+import { WaterOrderStatusGroup } from "../types";
 
 export default function CustomerOrders() {
-    const { t } = useTranslation();
+  const { t } = useTranslation();
 
-    const all = ORDERS;
-  
+  const [tab, setTab] = useState<WaterOrderStatusGroup>("ACTIVE");
 
-  const [tab, setTab] = useState<OrderTab>("active");
-  const [loading, setLoading] = useState(true);
-
-  // Prototype loading state.
-  // Replace this with the API loading state when connected.
-  useEffect(() => {
-    setLoading(true);
-
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 700);
-
-    return () => clearTimeout(timer);
-  }, [tab]);
-
-  // Keep only the current customer's orders.
-  const orders = useMemo(
-    () => all.filter((order: any) => order.customer === "Amina Nkeng"),
-    [all],
-  );
-
-  // Orders awaiting provider acceptance or customer confirmation.
-  const activeOrders = useMemo(
-    () =>
-      orders.filter(
-        (order: any) =>
-          order.status === "PENDING_PROVIDER_ACCEPTANCE" ||
-          (order.status === "ACCEPTED" && !order.confirmed),
-      ),
-    [orders],
-  );
-
-  const pastOrders = useMemo(
-    () => orders.filter((order: any) => !activeOrders.includes(order)),
-    [orders, activeOrders],
-  );
-
-  const list = tab === "active" ? activeOrders : pastOrders;
+  const { orders, isLoading, isError, error, totalElements, refetch } =
+    useWaterOrders({
+      perspective: "CUSTOMER",
+      statusGroup: "ACTIVE",
+    });
 
   const tabs: {
-    id: OrderTab;
+    id: WaterOrderStatusGroup;
     label: string;
     count: number;
   }[] = [
     {
-      id: "active",
+      id: "ACTIVE",
       label: t("Active"),
-      count: activeOrders.length,
+      count: totalElements,
     },
     {
-      id: "past",
+      id: "PAST",
       label: t("Past"),
-      count: pastOrders.length,
+      count: totalElements,
     },
   ];
 
@@ -122,22 +87,40 @@ export default function CustomerOrders() {
 
       {/* Orders */}
       <View className="mt-4">
-        {loading ? (
+        {isLoading ? (
           <SkeletonList n={4} />
-        ) : list.length === 0 ? (
+        ) : isError ? (
+          <Empty
+            icon="CircleAlert"
+            title={t("Unable to load orders")}
+            body={
+              error instanceof Error
+                ? error.message
+                : t("Unable to load orders")
+            }
+            action={
+              <Button tone="water" onPress={() => void refetch()}>
+                {t("Try again")}
+              </Button>
+            }
+          />
+        ) : totalElements === 0 ? (
           <Empty
             icon="ReceiptText"
             title={
-              tab === "active" ? t("No active orders") : t("No past orders")
+              tab === "ACTIVE" ? t("No active orders") : t("No past orders")
             }
             body={
-              tab === "active"
+              tab === "ACTIVE"
                 ? t("Place a water order to see it here.")
                 : t("Your completed orders will appear here.")
             }
             action={
-              tab === "active" ? (
-                <Button tone="water" onPress={() => router.push("/(app)/(customer)/water")}>
+              tab === "ACTIVE" ? (
+                <Button
+                  tone="water"
+                  onPress={() => router.push("/(app)/(customer)/water")}
+                >
                   {t("Order water")}
                 </Button>
               ) : undefined
@@ -145,11 +128,15 @@ export default function CustomerOrders() {
           />
         ) : (
           <View className="gap-3">
-            {list.map((order: any) => (
+            {orders.map((order: any) => (
               <Pressable
                 key={order.id}
-                onPress={() => router.push({pathname :"/(app)/(customer)/(tabs)/orders/[id]",     params: { id: String(order.id) },
-})}
+                onPress={() =>
+                  router.push({
+                    pathname: "/(app)/(customer)/(tabs)/orders/[id]",
+                    params: { id: String(order.id) },
+                  })
+                }
                 accessibilityRole="button"
                 className="overflow-hidden rounded-2xl border border-line bg-white active:opacity-80"
               >
@@ -216,4 +203,3 @@ export default function CustomerOrders() {
     </Screen>
   );
 }
-

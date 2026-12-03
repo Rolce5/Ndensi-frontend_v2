@@ -44,9 +44,12 @@ interface ComplaintErrors {
 }
 
 export default function Complaint() {
-  const { subject } = useLocalSearchParams<{
-    subject?: string;
-  }>();
+
+  const { subject, subjectId, subjectType } = useLocalSearchParams<{
+  subject: string;
+  subjectId: string;
+  subjectType: string;
+}>();
 
   const { t } = useTranslation();
 

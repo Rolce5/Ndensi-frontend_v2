@@ -1,86 +1,151 @@
 import { Screen } from "@/components/layout/Screen";
 import { Section } from "@/components/layout/Section";
+import { MapCoordinate, MapMarkerData, MapView } from "@/components/map";
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { Empty } from "@/components/ui/feedback";
+import { Empty, SkeletonList } from "@/components/ui/feedback";
+import { Icon } from "@/components/ui/Icon";
 import Lines from "@/components/ui/Lines";
+import { List } from "@/components/ui/List";
 import { ModeTag } from "@/components/ui/ModeTag";
+import { Row } from "@/components/ui/Row";
 import { Status } from "@/components/ui/Status";
 import { num, UNIT_EN } from "@/utils/utils";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { View, Text } from "react-native";
-import { catIcon, catName, priceLabel } from "../utils/waster.utils";
-import { Icon } from "@/components/ui/Icon";
-import { List } from "@/components/ui/List";
-import { Row } from "@/components/ui/Row";
-import { LISTINGS, WASTE_REQS } from "../data";
-import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { MapCoordinate, MapMarkerData, MapView } from "@/components/map";
+import { Text, View } from "react-native";
+import { useListing } from "../hooks/useListing";
+import { useUpdateWasteListing } from "../hooks/useUpdateWasteListing";
+import { useWasteListingRequests } from "../hooks/useWasteListingRequests";
+import { WasteListingStatus, WasteTransactionMode } from "../types";
+import { catIcon, catName, priceLabel } from "../utils/waste.utils";
 
-const role = "RECYCLER"
-export function ListingDetail({ params }: any) {
+export default function ListingDetail() {
   const { t } = useTranslation();
-  const [listing, setListing] = useState("")
-  const l = LISTINGS.find((x) => x.id === params.id)!;
-  const reqs = WASTE_REQS.filter((r) => r.listingId === l.id && !r.mine);
-  const [close, setClose] = useState(false);
-  const pct = Math.round(((l.qty - l.avail) / l.qty) * 100);
+  const { id: routeId } = useLocalSearchParams<{
+    id?: string | string[];
+  }>();
+  const id = Array.isArray(routeId) ? (routeId[0] ?? "") : (routeId ?? "");
 
-    const coordinate: MapCoordinate = {
-    latitude: l.x,
-    longitude: l.y,
+  const { listing, isLoading, isError, error, refetch } = useListing(id);
+  const { listingRequests } = useWasteListingRequests(id);
+  const { updateListing, isLoading: isUpdating } = useUpdateWasteListing();
+  const listingId = listing?.id ?? id ?? "";
+
+  const [close, setClose] = useState(false);
+  const [updateError, setUpdateError] = useState<string | null>(null);
+  const changeStatus = async (status: WasteListingStatus) => {
+    if (!listingId) return;
+
+    try {
+      setUpdateError(null);
+      await updateListing({ listingId, payload: { status } });
+      if (status === "CLOSED") setClose(false);
+    } catch (statusError) {
+      setUpdateError(
+        statusError instanceof Error
+          ? statusError.message
+          : t("Unable to update the listing."),
+      );
+    }
+  };
+  const pct = Math.round(
+    (((listing?.quantity?.total || 0) - (listing?.quantity?.available || 0)) /
+      (listing?.quantity?.total || 1)) *
+      100,
+  );
+
+  const coordinate: MapCoordinate = {
+    latitude: listing?.location?.latitude ?? 0,
+    longitude: listing?.location?.longitude ?? 0,
   };
 
   const markers: MapMarkerData[] = [
     {
-      id: l.id,
+      id: listing?.id ?? "",
       coordinate,
-      title: l.title,
-      description: l.location,
+      title: listing?.title,
+      description: [
+        listing?.location?.city,
+        listing?.location?.country,
+      ]
+        .filter(Boolean)
+        .join(", "),
       kind: "collection",
     },
   ];
 
+  if (isLoading) {
+    return (
+      <Screen title={t("Listing details")}>
+        <SkeletonList n={5} />
+      </Screen>
+    );
+  }
 
-  if (!l) {
+  if (isError) {
+    return (
+      <Screen title={t("Listing details")}>
+        <Alert kind="error" title={t("Unable to load listing")}>
+          {error instanceof Error ? error.message : t("Try again in a moment.")}
+        </Alert>
+        <View className="mt-3">
+          <Button variant="secondary" onPress={() => void refetch()}>
+            {t("Try again")}
+          </Button>
+        </View>
+      </Screen>
+    );
+  }
+
+  if (!listing) {
     return (
       <Screen title={t("Listing details")}>
         <Empty
           icon="Package"
           title={t("Listing not found")}
-        //   description={t("This listing may have been removed or is unavailable.")}
+          body={t("This listing may have been removed or is unavailable.")}
         />
       </Screen>
     );
   }
 
   return (
-    <Screen title={t("Listing details")} right={<Status s={l.status} />}>
-      <View className="flex items-start gap-3">
-        <View className="size-14 rounded-2xl bg-leaf-soft text-leaf grid place-items-center">
-          <Icon name={catIcon(l.category)} size={26} />
+    <Screen
+      title={t("Listing details")}
+      right={<Status s={listing.status as WasteListingStatus} />}
+    >
+      <View className="flex-row items-start gap-3">
+        <View className="size-14 rounded-2xl bg-leaf-soft text-leaf justify-center items-center">
+          <Icon name={catIcon(listing.category?.name ?? "")} size={26} />
         </View>
         <View>
           <Text className="font-head font-semibold text-xl leading-6">
-            {l.title}
+            {listing.title}
           </Text>
           <Text className="text-sm text-mute mt-1">
-            {t(catName(l.category))}
+            {t(catName(listing.category?.name ?? ""))}
           </Text>
         </View>
       </View>
-      <View className="flex gap-2 mt-3">
-        <ModeTag m={l.mode} />
+      <View className="flex-row gap-2 mt-3">
+        <ModeTag m={listing.transactionMode as WasteTransactionMode} />
       </View>
       <View className="bg-white rounded-2xl border border-line p-4 mt-4">
         <Lines
           rows={[
-            [t("Total quantity"), `${num(l.qty)} ${t(UNIT_EN[l.unit])}`],
-            [t("Still available"), `${num(l.avail)} ${t(UNIT_EN[l.unit])}`],
-            [t("Condition"), t(l.condition)],
-            [t("Price"), priceLabel(l, t)],
-            [t("Pickup required"), l.pickupRequired ? t("Yes") : t("No")],
+            [
+              t("Total quantity"),
+              `${num(listing.quantity?.total ?? 0)} ${t(UNIT_EN[listing.quantity?.unit ?? "KILOGRAM"])}`,
+            ],
+            [
+              t("Still available"),
+              `${num(listing.quantity?.available ?? 0)} ${t(UNIT_EN[listing.quantity?.unit ?? "KILOGRAM"])}`,
+            ],
+            [t("Price"), priceLabel(listing, t)],
+            [t("Pickup required"), listing.pickupRequired ? t("Yes") : t("No")],
           ]}
         />
         {pct > 0 && (
@@ -89,7 +154,9 @@ export function ListingDetail({ params }: any) {
           </View>
         )}
       </View>
-      {l.desc && <Text className="text-sm text-mute mt-3">{l.desc}</Text>}
+      {listing.description && (
+        <Text className="text-sm text-mute mt-3">{listing.description}</Text>
+      )}
       <Section title={t("Pickup location")}>
         <View className="rounded-2xl overflow-hidden border border-line">
           <MapView
@@ -97,8 +164,9 @@ export function ListingDetail({ params }: any) {
             markers={markers}
             initialRegion={{
               ...coordinate,
-              latitudeDelta: 0.025,
-              longitudeDelta: 0.025,
+              // set the map’s initial zoom level Smaller values show a closer area; larger values show more of the surroundings.
+              latitudeDelta: 2,
+              longitudeDelta: 2,
             }}
             showControls
             showUserLocation
@@ -106,56 +174,97 @@ export function ListingDetail({ params }: any) {
         </View>
       </Section>
       <Section title={t("Requests")}>
-        {reqs.length === 0 ? (
+        {listingRequests.length === 0 ? (
           <View className="bg-white rounded-2xl border border-line">
             <Empty icon="Inbox" title={t("No incoming requests")} />
           </View>
         ) : (
           <List>
-            {reqs.map((r) => (
+            {listingRequests.map((r, index) => (
               <Row
-                key={r.id}
+                key={r.id ?? `${listingId}-${index}`}
                 icon="Inbox"
-                title={r.requester}
-                sub={`${r.qty} ${t(UNIT_EN[l.unit])}`}
-                trailing={<Status s={r.status} />}
-                onPress={() => router.push("w.request", { id: r.id })}
+                title={r.requester?.displayName ?? t("Unknown requester")}
+                sub={`${r.quantity?.amount ?? 0} ${t(UNIT_EN[r.quantity?.unit ?? "KILOGRAM"])}`}
+                trailing={<Status s={r.status ?? "UNKNOWN"} />}
+                onPress={
+                  r.id
+                    ? () => {
+                        const requestId = r.id;
+                        if (!requestId) return;
+
+                        router.push({
+                          pathname:
+                            "/(app)/(customer)/(tabs)/waste/listings/[listingId]/request/[requestId]",
+                          params: { listingId, requestId },
+                        });
+                      }
+                    : undefined
+                }
                 // chevron={false}
               />
             ))}
           </List>
         )}
       </Section>
-      {l.mine && (
-        <View className="mt-5 space-y-2">
-          {l.status === "OPEN" || l.status === "PARTIALLY_FULFILLED" ? (
-            <Button
-              variant="secondary"
-              icon="Pause"
-              onPress={() => setListing(l.id, { status: "PAUSED" })}
-            >
-              {t("Pause listing")}
-            </Button>
-          ) : l.status === "PAUSED" ? (
-            <Button
-              icon="Play"
-              onPress={() => setListing(l.id, { status: "OPEN" })}
-            >
-              {t("Resume listing")}
-            </Button>
-          ) : null}
-          {l.status !== "CLOSED" && l.status !== "FULFILLED" && (
-            <Button
-              variant="dangerSoft"
-              icon="Lock"
-              onPress={() => setClose(true)}
-            >
-              {t("Close listing")}
-            </Button>
-          )}
+      {/* {l.mine && ( */}
+      {updateError && (
+        <View className="mt-4">
+          <Alert kind="error" title={t("Unable to update the listing")}>
+            {updateError}
+          </Alert>
         </View>
       )}
-      {!l.mine &&
+      <View className="mt-5 flex gap-2">
+        {(listing.status === "OPEN" ||
+          listing.status === "PARTIALLY_FULFILLED" ||
+          listing.status === "PAUSED") && (
+          <Button
+            variant="secondary"
+            icon="Pencil"
+            onPress={() =>
+              router.push({
+                pathname: "/(app)/(customer)/(tabs)/waste/listings/create",
+                params: { id: listing.id ?? id },
+              })
+            }
+          >
+            {t("Edit listing")}
+          </Button>
+        )}
+
+        {listing.status === "OPEN" ||
+        listing.status === "PARTIALLY_FULFILLED" ? (
+          <Button
+            variant="secondary"
+            icon="Pause"
+            loading={isUpdating}
+            onPress={() => void changeStatus("PAUSED")}
+          >
+            {t("Pause listing")}
+          </Button>
+        ) : listing.status === "PAUSED" ? (
+          <Button
+            icon="Play"
+            loading={isUpdating}
+            onPress={() => void changeStatus("OPEN")}
+          >
+            {t("Resume listing")}
+          </Button>
+        ) : null}
+        {listing.status !== "CLOSED" && listing.status !== "FULFILLED" && (
+          <Button
+            variant="danger"
+            tone="waste"
+            icon="Lock"
+            onPress={() => setClose(true)}
+          >
+            {t("Close listing")}
+          </Button>
+        )}
+      </View>
+      {/* )} */}
+      {/* {!l.mine &&
         (role === "RECYCLER" || role === "PROCESSOR") &&
         l.status === "OPEN" && (
           <View className="mt-5">
@@ -166,7 +275,7 @@ export function ListingDetail({ params }: any) {
               {t("Request material")}
             </Button>
           </View>
-        )}
+        )} */}
       <Dialog
         open={close}
         danger
@@ -175,10 +284,7 @@ export function ListingDetail({ params }: any) {
         body={t("It will no longer receive requests.")}
         confirm={t("Close listing")}
         onCancel={() => setClose(false)}
-        onConfirm={() => {
-          setListing(l.id, { status: "CLOSED" });
-          setClose(false);
-        }}
+        onConfirm={() => void changeStatus("CLOSED")}
       />
     </Screen>
   );

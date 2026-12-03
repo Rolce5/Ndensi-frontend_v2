@@ -1,9 +1,12 @@
-import React from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from "react-native";
 
-type KeyBoard = "numeric" | "number-pad" | "email-address" | "decimal-pad" | "phone-pad";
+type KeyBoard =
+  | "numeric"
+  | "number-pad"
+  | "email-address"
+  | "decimal-pad"
+  | "phone-pad";
 type AutoCapitalize = "none" | "sentences" | "words" | "characters";
-
 
 type Props = {
   label: string;
@@ -15,8 +18,8 @@ type Props = {
   multiline?: boolean;
   required?: boolean;
   disabled?: boolean;
-  keyboardType?: KeyBoard
-  autoCapitalize?: AutoCapitalize,
+  keyboardType?: KeyBoard;
+  autoCapitalize?: AutoCapitalize;
   secureTextEntry?: boolean;
 };
 
@@ -32,7 +35,7 @@ export function Field({
   disabled,
   keyboardType,
   autoCapitalize = "none",
-  secureTextEntry = false
+  secureTextEntry = false,
 }: Props) {
   return (
     <View className="mb-4">
@@ -48,24 +51,20 @@ export function Field({
         editable={!disabled}
         multiline={multiline}
         numberOfLines={multiline ? 3 : 1}
-        textAlignVertical={multiline ? 'top' : 'center'}
+        textAlignVertical={multiline ? "top" : "center"}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
         secureTextEntry={secureTextEntry}
         placeholderTextColor="#9CA3AF"
-        className={`min-h-12 rounded-xl border bg-white px-3 py-3 text-[15px] ${
-          error ? 'border-bad' : 'border-line'
-        }`}
+        className={`rounded-xl border bg-white px-3 py-3 text-[15px] ${
+          multiline ? "min-h-28" : "min-h-12"
+        } ${error ? "border-bad" : "border-line"}`}
       />
 
       {error ? (
-        <Text className="mt-1 text-sm text-bad">
-          {error}
-        </Text>
+        <Text className="mt-1 text-sm text-bad">{error}</Text>
       ) : hint ? (
-        <Text className="mt-1 text-xs text-[#849188]">
-          {hint}
-        </Text>
+        <Text className="mt-1 text-xs text-[#849188]">{hint}</Text>
       ) : null}
     </View>
   );

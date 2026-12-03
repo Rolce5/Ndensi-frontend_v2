@@ -17,6 +17,10 @@ export const WATER_TYPES = [
   { id: 'MINERAL', en: 'Mineral water' }, { id: 'BOTTLED', en: 'Bottled water' }, { id: 'OTHER', en: 'Other' },
 ] as const
 
+export const JOBS = [
+  { itxId: 'TAP',}
+] as const
+
 // export const OFFERINGS: Offering[] = [
 //   { id: 'of1', matchId: 'm1', providerId: 'p1', provider: 'Source Claire Distribution', verified: true, sourceName: 'Forage Tamdja', waterType: 'BOREHOLE', quality: 'PASSED', unit: 'LITER', price: 4, available: 8000, min: 100, max: 5000, delivery: true, pickup: true, distanceM: 900, rating: 4.7, reviews: 128, deliveryFee: 1000, x: 38, y: 44, etaMin: 25 },
 //   { id: 'of2', matchId: 'm2', providerId: 'p2', provider: 'Aqua Grassfields SARL', verified: true, sourceName: 'Source Bamougoum', waterType: 'SPRING', quality: 'PASSED', unit: 'LITER', price: 6, available: 12000, min: 200, max: 10000, delivery: true, pickup: false, distanceM: 2300, rating: 4.5, reviews: 86, deliveryFee: 1500, x: 70, y: 26, etaMin: 40 },

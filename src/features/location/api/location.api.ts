@@ -7,15 +7,30 @@ type LocationResponse = components["schemas"]["LocationResponse"];
 export type CountryOption = {
   id: string;
   name: string;
+  defaultCurrency?: {
+    id?: string;
+    code?: string;
+    name?: string;
+    symbol?: string;
+  };
 };
 
 export async function getCountries(): Promise<CountryOption[]> {
-  const response = await apiClient.get<
-    components["schemas"]["ApiResponseListCountryResponse"]
-  >("/countries");
+  const response =
+    await apiClient.get<
+      components["schemas"]["ApiResponseListCountryResponse"]
+    >("/countries");
 
   return (response.data.data ?? []).flatMap((country) =>
-    country.id && country.name ? [{ id: country.id, name: country.name }] : [],
+    country.id && country.name
+      ? [
+          {
+            id: country.id,
+            name: country.name,
+            defaultCurrency: country.defaultCurrency,
+          },
+        ]
+      : [],
   );
 }
 

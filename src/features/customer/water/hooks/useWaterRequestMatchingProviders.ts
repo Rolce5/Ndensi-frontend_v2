@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { waterProviderApi } from "../services/waterProvider.api";
-
+import { waterProviderApi } from "../api/water-provider.api";
 
 export function useWaterRequestMatchingProviders(requestId?: string) {
   const query = useQuery({

@@ -1,18 +1,21 @@
-import React, {
-  createContext,
-  PropsWithChildren,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from 'react';
+import {
+    createContext,
+    PropsWithChildren,
+    useCallback,
+    useContext,
+    useEffect,
+    useState,
+} from "react";
 
-
-import { AuthStatus, AuthUser, LoginRequest, } from '@/features/auth/types/auth.types';
-import { tokenStorage } from '@/libs/token-storage';
-import { authApi } from '@/features/auth/api/auth.api';
-import { queryClient } from '@/libs/query-client';
-
+import { authApi } from "@/features/auth/api/auth.api";
+import {
+    AuthStatus,
+    AuthUser,
+    LoginRequest,
+} from "@/features/auth/types/auth.types";
+import { setAuthFailureHandler } from "@/libs/client";
+import { queryClient } from "@/libs/query-client";
+import { tokenStorage } from "@/libs/token-storage";
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -27,23 +30,22 @@ type AuthContextValue = {
   initialize: () => Promise<void>;
 };
 
-const AuthContext = createContext<AuthContextValue | undefined>(
-  undefined,
-);
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<AuthUser | null>(null);
 
-  const [status, setStatus] = useState<AuthStatus>('loading');
+  const [status, setStatus] = useState<AuthStatus>("loading");
 
-  const [initializationError, setInitializationError] =
-    useState<Error | null>(null);
+  const [initializationError, setInitializationError] = useState<Error | null>(
+    null,
+  );
 
   /**
    * Restore an existing session when the application starts.
    */
   const initialize = useCallback(async () => {
-    setStatus('loading');
+    setStatus("loading");
     setInitializationError(null);
 
     try {
@@ -52,7 +54,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       // No stored token means the user is not authenticated.
       if (!accessToken) {
         setUser(null);
-        setStatus('unauthenticated');
+        setStatus("unauthenticated");
         return;
       }
 
@@ -60,7 +62,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       const currentUser = await authApi.getCurrentUser();
 
       setUser(currentUser);
-      setStatus('authenticated');
+      setStatus("authenticated");
     } catch (error) {
       const isUnauthorized =
         (error as { response?: { status?: number } })?.response?.status === 401;
@@ -68,7 +70,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       if (isUnauthorized) {
         await tokenStorage.clearTokens();
         setUser(null);
-        setStatus('unauthenticated');
+        setStatus("unauthenticated");
         return;
       }
 
@@ -77,10 +79,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setInitializationError(
         error instanceof Error
           ? error
-          : new Error('Unable to initialize authentication.'),
+          : new Error("Unable to initialize authentication."),
       );
 
-      setStatus('error');
+      setStatus("error");
     }
   }, []);
 
@@ -95,19 +97,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
       // Save the returned authentication tokens.
       if (!response.accessToken) {
-        throw new Error('The login response did not include an access token.');
+        throw new Error("The login response did not include an access token.");
       }
 
-      await tokenStorage.setTokens(
-        response.accessToken,
-        response.refreshToken,
-      );
+      await tokenStorage.setTokens(response.accessToken, response.refreshToken);
 
       // Retrieve the authenticated user's profile.
       const currentUser = await authApi.getCurrentUser();
 
       setUser(currentUser);
-      setStatus('authenticated');
+      setStatus("authenticated");
 
       // Remove any stale cached data from a previous session.
       await queryClient.cancelQueries();
@@ -118,7 +117,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       await tokenStorage.clearTokens();
 
       setUser(null);
-      setStatus('unauthenticated');
+      setStatus("unauthenticated");
 
       throw error;
     }
@@ -127,7 +126,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const refreshCurrentUser = useCallback(async () => {
     const currentUser = await authApi.getCurrentUser();
     setUser(currentUser);
-    setStatus('authenticated');
+    setStatus("authenticated");
     return currentUser;
   }, []);
 
@@ -142,21 +141,29 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     setUser(null);
     setInitializationError(null);
-    setStatus('unauthenticated');
+    setStatus("unauthenticated");
   }, []);
 
   /**
    * Initialize authentication once when the provider mounts.
    */
   useEffect(() => {
-    initialize();
+    setAuthFailureHandler(() => {
+      setUser(null);
+      setInitializationError(null);
+      setStatus("unauthenticated");
+    });
+
+    void Promise.resolve().then(initialize);
+
+    return () => setAuthFailureHandler(null);
   }, [initialize]);
 
   const value: AuthContextValue = {
     user,
     status,
-    isAuthenticated: status === 'authenticated',
-    isInitializing: status === 'loading',
+    isAuthenticated: status === "authenticated",
+    isInitializing: status === "loading",
     initializationError,
     signIn,
     refreshCurrentUser,
@@ -164,11 +171,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     initialize,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 /**
@@ -178,9 +181,7 @@ export function useAuth() {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error(
-      'useAuth must be used within an AuthProvider.',
-    );
+    throw new Error("useAuth must be used within an AuthProvider.");
   }
 
   return context;
