@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { isAxiosError } from "axios";
 
 import { getCurrentCustomerProfile } from "../api/profile.api";
+import type { components } from "@/generated/schema";
 
 export type ProfileSetupKind = "CUSTOMER" | "ORGANIZATION";
 
@@ -12,7 +13,7 @@ const ROLE_ROUTES: Record<string, string> = {
   CUSTOMER: "/(app)/(customer)/(tabs)",
   WATER_PROVIDER: "/(app)/(water-provider)",
   WASTE_PRODUCER: "/(app)/(waste-producer)",
-  RECYCLER: "/(app)/(recycler)",
+  RECYCLER: "/(app)/(recycler)/(tabs)",
   PROCESSOR: "/(app)/(processor)",
   TRANSPORTER: "/(app)/(transporter)",
 };
@@ -74,6 +75,7 @@ export async function markProfileSetupComplete(
 export async function getAuthenticatedLandingRoute(
   userId: string | undefined,
   roles: string[] = [],
+  workspaces: components["schemas"]["WorkspaceResponse"][] = [],
 ): Promise<
   | "/(app)/profile-setup"
   | "/(app)/permissions"
@@ -81,7 +83,7 @@ export async function getAuthenticatedLandingRoute(
   | "/(app)/context-selector"
   | "/(app)/(water-provider)"
   | "/(app)/(waste-producer)"
-  | "/(app)/(recycler)"
+  | "/(app)/(recycler)/(tabs)"
   | "/(app)/(processor)"
   | "/(app)/(transporter)"
 > {
@@ -96,6 +98,24 @@ export async function getAuthenticatedLandingRoute(
   }
 
   const uniqueRoles = [...new Set(roles)];
+  const workspaceRoles = [
+    ...new Set(
+      workspaces.flatMap((workspace) =>
+        workspace.type ? [workspace.type.toUpperCase()] : [],
+      ),
+    ),
+  ];
+
+  if (workspaceRoles.length > 0) {
+    const availableRoles = new Set(workspaceRoles);
+    availableRoles.add("CUSTOMER");
+
+    if (availableRoles.size > 1) {
+      return "/(app)/context-selector";
+    }
+
+    return "/(app)/(customer)/(tabs)";
+  }
 
   if (uniqueRoles.length > 1) {
     return "/(app)/context-selector";
@@ -109,7 +129,7 @@ export async function getAuthenticatedLandingRoute(
         | "/(app)/(customer)/(tabs)"
         | "/(app)/(water-provider)"
         | "/(app)/(waste-producer)"
-        | "/(app)/(recycler)"
+        | "/(app)/(recycler)/(tabs)"
         | "/(app)/(processor)"
         | "/(app)/(transporter)";
     }

@@ -354,22 +354,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v2/waste/listings/{id}/requests": {
+    "/api/v2/waste/listings/{id}/request": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get requests for a waste listing
-         * @description Returns all requests submitted against a waste listing.
-         *
-         *     Only the listing producer, authorized organization
-         *     manager or platform administrator can access this
-         *     endpoint.
-         */
-        get: operations["getWasteListingRequests"];
+        get?: never;
         put?: never;
         /**
          * Request waste from a listing
@@ -1412,22 +1404,6 @@ export interface paths {
         patch: operations["updateWasteListing"];
         trace?: never;
     };
-    "/api/v2/user/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["me"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["updateMe"];
-        trace?: never;
-    };
     "/api/v2/transporters/{providerId}/availability": {
         parameters: {
             query?: never;
@@ -1483,6 +1459,22 @@ export interface paths {
         head?: never;
         /** Update notification preferences */
         patch: operations["update_1"];
+        trace?: never;
+    };
+    "/api/v2/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateMe"];
         trace?: never;
     };
     "/api/v2/water/requests/{id}": {
@@ -1594,6 +1586,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/waste/transactions/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get my waste transactions
+         * @description Returns a paginated list of waste transactions in which
+         *     the authenticated user is an authorized participant.
+         *
+         *     Includes transactions where the user manages:
+         *     - A producer customer.
+         *     - A producer organization.
+         *     - A recipient provider profile.
+         *
+         *     Results can optionally be filtered by transaction status.
+         */
+        get: operations["getMyTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/waste/requests/{requestId}": {
         parameters: {
             query?: never;
@@ -1611,6 +1631,59 @@ export interface paths {
          *     retrieve the request.
          */
         get: operations["getWasteRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/waste/requests/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get my submitted waste requests
+         * @description Returns waste requests submitted by the active recipient
+         *     provider managed by the authenticated user.
+         *
+         *     Results are ordered by creation date, newest first.
+         *
+         *     Optional filters include:
+         *     - request status
+         *     - waste listing ID
+         *
+         *     Results are paginated.
+         */
+        get: operations["getMyRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/waste/listings/{id}/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get requests for a waste listing
+         * @description Returns all requests submitted against a waste listing.
+         *
+         *     Only the listing producer, authorized organization
+         *     manager or platform administrator can access this
+         *     endpoint.
+         */
+        get: operations["getWasteListingRequests"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2650,6 +2723,83 @@ export interface components {
              */
             completedAt?: string;
         };
+        /** @description Listing information. */
+        WasteTransactionListingSource: {
+            /**
+             * Format: uuid
+             * @description Source waste listing ID
+             */
+            listingId?: string;
+            /** @description Source waste listing title */
+            title?: string;
+            /** @description Source waste listing location */
+            location?: string;
+        };
+        /** @description Logistics job associated with this waste transaction. */
+        WasteTransactionLogisticsJob: {
+            /**
+             * Format: uuid
+             * @description Logistics job ID
+             */
+            id?: string;
+            /**
+             * @description Logistics job type
+             * @enum {string}
+             */
+            jobType?: "WATER_DELIVERY" | "WASTE_PICKUP" | "WASTE_DELIVERY";
+            /**
+             * @description Current logistics job status
+             * @enum {string}
+             */
+            status?: "OPEN" | "MATCHING" | "OFFERED" | "ACCEPTED" | "PICKED_UP" | "IN_TRANSIT" | "DELIVERED" | "COMPLETED" | "CANCELLED" | "FAILED";
+            /**
+             * Format: uuid
+             * @description Pickup location ID
+             */
+            pickupLocationId?: string;
+            /**
+             * Format: uuid
+             * @description Delivery location ID
+             */
+            deliveryLocationId?: string;
+            /** @description Transport quantity */
+            quantity?: number;
+            /**
+             * @description Transport measurement unit
+             * @enum {string}
+             */
+            quantityUnit?: "KILOGRAM" | "TONNE" | "LITER" | "CUBIC_METER" | "ITEM" | "BAG" | "BOTTLE" | "JERRYCAN";
+            /**
+             * Format: uuid
+             * @description Assigned transporter profile ID
+             */
+            assignedTransporterId?: string;
+            /**
+             * Format: uuid
+             * @description Assigned vehicle ID
+             */
+            assignedVehicleId?: string;
+            /**
+             * Format: date-time
+             * @description Transporter acceptance timestamp
+             */
+            acceptedAt?: string;
+            /**
+             * Format: date-time
+             * @description Pickup timestamp
+             */
+            pickedUpAt?: string;
+            /**
+             * Format: date-time
+             * @description Delivery timestamp
+             */
+            deliveredAt?: string;
+            /**
+             * Format: date-time
+             * @description Completion timestamp
+             */
+            completedAt?: string;
+        };
         /** @description Financial snapshot of the waste transaction. */
         WasteTransactionPricing: {
             /**
@@ -2740,11 +2890,8 @@ export interface components {
              * @description Accepted waste request ID
              */
             requestId?: string;
-            /**
-             * Format: uuid
-             * @description Source waste listing ID
-             */
-            listingId?: string;
+            /** @description Source waste listing */
+            listing?: components["schemas"]["WasteTransactionListingSource"];
             /** @description Producer information */
             producer?: components["schemas"]["WasteTransactionProducer"];
             /** @description Recipient provider information */
@@ -2774,6 +2921,8 @@ export interface components {
             lifecycle?: components["schemas"]["WasteTransactionLifecycle"];
             /** @description Complete transaction status history */
             history?: components["schemas"]["WasteTransactionHistoryResponse"][];
+            /** @description Associated logistics job, if collection requires Ndensi transport */
+            logisticsJob?: components["schemas"]["WasteTransactionLogisticsJob"];
             /**
              * Format: date-time
              * @description Transaction creation timestamp
@@ -2802,6 +2951,11 @@ export interface components {
             /** Format: date-time */
             expiredAt?: string;
         };
+        WasteRequestListingResponse: {
+            /** Format: uuid */
+            listingId?: string;
+            title?: string;
+        };
         WasteRequestQuantityResponse: {
             amount?: number;
             /** @enum {string} */
@@ -2810,8 +2964,7 @@ export interface components {
         WasteRequestResponse: {
             /** Format: uuid */
             id?: string;
-            /** Format: uuid */
-            listingId?: string;
+            listing?: components["schemas"]["WasteRequestListingResponse"];
             requester?: components["schemas"]["WasteRequesterResponse"];
             quantity?: components["schemas"]["WasteRequestQuantityResponse"];
             message?: string;
@@ -3025,15 +3178,6 @@ export interface components {
          */
         CreateWasteRequestRequest: {
             /**
-             * Format: uuid
-             * @description Qualified provider profile requesting the waste.
-             *
-             *     Stage 7 currently allows verified RECYCLER
-             *     and PROCESSOR provider profiles.
-             * @example 495fa4eb-bfbd-4534-a9db-c20782dd5fe2
-             */
-            requesterProviderId: string;
-            /**
              * @description Requested quantity
              * @example 100
              */
@@ -3047,7 +3191,7 @@ export interface components {
              * Format: date-time
              * @description Time at which this request automatically expires
              *     if not accepted or rejected.
-             * @example 2026-09-27T10:00:00Z
+             * @example 2026-12-07T10:00:00Z
              */
             expiresAt: string;
         };
@@ -3145,14 +3289,19 @@ export interface components {
             empty?: boolean;
             null?: boolean;
             float?: boolean;
-            valueNode?: boolean;
-            container?: boolean;
-            missingNode?: boolean;
-            object?: boolean;
+            integralNumber?: boolean;
+            floatingPointNumber?: boolean;
+            pojo?: boolean;
+            int?: boolean;
+            long?: boolean;
             number?: boolean;
             /** @enum {string} */
             nodeType?: "ARRAY" | "BINARY" | "BOOLEAN" | "MISSING" | "NULL" | "NUMBER" | "OBJECT" | "POJO" | "STRING";
             string?: boolean;
+            missingNode?: boolean;
+            valueNode?: boolean;
+            container?: boolean;
+            object?: boolean;
             short?: boolean;
             double?: boolean;
             bigDecimal?: boolean;
@@ -3161,11 +3310,6 @@ export interface components {
             textual?: boolean;
             boolean?: boolean;
             binary?: boolean;
-            pojo?: boolean;
-            int?: boolean;
-            long?: boolean;
-            integralNumber?: boolean;
-            floatingPointNumber?: boolean;
             embeddedValue?: boolean;
         };
         /** @description One persistent offline operation queued by the mobile client. */
@@ -4222,8 +4366,20 @@ export interface components {
             phoneVerified?: boolean;
             emailVerified?: boolean;
             roles?: string[];
+            workspaces?: components["schemas"]["WorkspaceResponse"][];
             /** Format: date-time */
             createdAt?: string;
+        };
+        WorkspaceResponse: {
+            /** Format: uuid */
+            id?: string;
+            type?: string;
+            status?: string;
+            /** Format: uuid */
+            organizationId?: string;
+            organizationName?: string;
+            displayName?: string;
+            isDefault?: boolean;
         };
         MfaVerifyRequest: {
             code: string;
@@ -4385,13 +4541,6 @@ export interface components {
              */
             status?: "OPEN" | "PAUSED" | "PARTIALLY_FULFILLED" | "FULFILLED" | "CLOSED";
         };
-        UpdateUserRequest: {
-            firstName?: string;
-            lastName?: string;
-            phone?: string;
-            /** Format: email */
-            email?: string;
-        };
         /**
          * @description Updates a transporter's operational availability and
          *     current location used for matching.
@@ -4490,6 +4639,13 @@ export interface components {
             smsEnabled?: boolean;
             emailEnabled?: boolean;
         };
+        UpdateUserRequest: {
+            firstName?: string;
+            lastName?: string;
+            phone?: string;
+            /** Format: email */
+            email?: string;
+        };
         ApiResponseListWaterQualityTestResponse: {
             success?: boolean;
             message?: string;
@@ -4554,6 +4710,46 @@ export interface components {
         };
         PagedResponseWaterOfferingResponse: {
             content?: components["schemas"]["WaterOfferingResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+            first?: boolean;
+            last?: boolean;
+        };
+        ApiResponsePagedResponseWasteTransactionResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["PagedResponseWasteTransactionResponse"];
+            /** Format: date-time */
+            timestamp?: string;
+        };
+        PagedResponseWasteTransactionResponse: {
+            content?: components["schemas"]["WasteTransactionResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+            first?: boolean;
+            last?: boolean;
+        };
+        ApiResponsePagedResponseWasteRequestResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["PagedResponseWasteRequestResponse"];
+            /** Format: date-time */
+            timestamp?: string;
+        };
+        PagedResponseWasteRequestResponse: {
+            content?: components["schemas"]["WasteRequestResponse"][];
             /** Format: int32 */
             page?: number;
             /** Format: int32 */
@@ -4631,13 +4827,6 @@ export interface components {
             success?: boolean;
             message?: string;
             data?: components["schemas"]["WasteCategoryResponse"][];
-            /** Format: date-time */
-            timestamp?: string;
-        };
-        ApiResponseUserResponse: {
-            success?: boolean;
-            message?: string;
-            data?: components["schemas"]["UserResponse"];
             /** Format: date-time */
             timestamp?: string;
         };
@@ -4804,6 +4993,13 @@ export interface components {
             empty?: boolean;
             sorted?: boolean;
             unsorted?: boolean;
+        };
+        ApiResponseUserResponse: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["UserResponse"];
+            /** Format: date-time */
+            timestamp?: string;
         };
         ApiResponseListLogisticsJobOfferResponse: {
             success?: boolean;
@@ -5934,56 +6130,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseWasteListingResponse"];
-                };
-            };
-        };
-    };
-    getWasteListingRequests: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Waste listing ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Waste requests retrieved successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WasteRequestListApiResponse"];
-                };
-            };
-            /** @description Authentication required */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListWasteRequestResponse"];
-                };
-            };
-            /** @description User cannot manage this listing */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListWasteRequestResponse"];
-                };
-            };
-            /** @description Waste listing not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListWasteRequestResponse"];
                 };
             };
         };
@@ -7998,50 +8144,6 @@ export interface operations {
             };
         };
     };
-    me: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseUserResponse"];
-                };
-            };
-        };
-    };
-    updateMe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateUserRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["UserResponse"];
-                };
-            };
-        };
-    };
     updateTransporterAvailability: {
         parameters: {
             query?: never;
@@ -8146,6 +8248,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseNotificationPreferenceResponse"];
+                };
+            };
+        };
+    };
+    me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
+        };
+    };
+    updateMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserResponse"];
                 };
             };
         };
@@ -8326,6 +8472,31 @@ export interface operations {
             };
         };
     };
+    getMyTransactions: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                /** @description Filter transactions by status */
+                status?: "PENDING_FULFILLMENT" | "COMPLETED" | "CANCELLED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePagedResponseWasteTransactionResponse"];
+                };
+            };
+        };
+    };
     getWasteRequest: {
         parameters: {
             query?: never;
@@ -8345,6 +8516,91 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseWasteRequestResponse"];
+                };
+            };
+        };
+    };
+    getMyRequests: {
+        parameters: {
+            query?: {
+                /** @description Filter by request status */
+                status?: "PENDING" | "ACCEPTED" | "REJECTED" | "EXPIRED";
+                /** @description Filter by waste listing ID */
+                listingId?: string;
+                /**
+                 * @description Zero-based page number
+                 * @example 0
+                 */
+                page?: number;
+                /**
+                 * @description Page size. Maximum 100.
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePagedResponseWasteRequestResponse"];
+                };
+            };
+        };
+    };
+    getWasteListingRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Waste listing ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Waste requests retrieved successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WasteRequestListApiResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWasteRequestResponse"];
+                };
+            };
+            /** @description User cannot manage this listing */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWasteRequestResponse"];
+                };
+            };
+            /** @description Waste listing not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWasteRequestResponse"];
                 };
             };
         };

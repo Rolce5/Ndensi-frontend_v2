@@ -37,6 +37,7 @@ export default function LoginScreen() {
       const destination = await getAuthenticatedLandingRoute(
         currentUser.id,
         currentUser.roles,
+        currentUser.workspaces,
       );
       router.replace(destination as never);
     } catch (caught) {

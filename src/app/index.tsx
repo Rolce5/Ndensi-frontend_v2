@@ -1,46 +1,79 @@
-import { Redirect, router } from "expo-router";
-import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { useEffect, useState } from 'react';
 
-import { Button } from "@/components/ui/Button";
-import { FlowLoader } from "@/components/ui/FlowLoader";
-import { getAuthenticatedLandingRoute } from "@/features/onboarding/utils/profile-setup";
-import { useAuth } from "@/providers/AuthProvider";
+import { Redirect, router } from 'expo-router';
+
+import {
+  ActivityIndicator,
+  Text,
+  View,
+} from 'react-native';
+
+import { Button } from '@/components/ui/Button';
+import { FlowLoader } from '@/components/ui/FlowLoader';
+
+import { getAuthenticatedLandingRoute } from '@/features/onboarding/utils/profile-setup';
+import { useAuth } from '@/providers/AuthProvider';
+
+type LandingRoute = Awaited<
+  ReturnType<typeof getAuthenticatedLandingRoute>
+>;
 
 export default function Index() {
-  const { isAuthenticated, status, user } = useAuth();
-  const [destination, setDestination] = useState<Awaited<
-    ReturnType<typeof getAuthenticatedLandingRoute>
-  > | null>(null);
+  const {
+    isAuthenticated,
+    status,
+    user,
+  } = useAuth();
+
+  const [destination, setDestination] = useState<LandingRoute | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let active = true;
+    let cancelled = false;
 
-    if (status === "loading") return;
+    setDestination(null);
+    setError(null);
 
-    if (!isAuthenticated) return;
+    if (status === 'loading' || !isAuthenticated) {
+      return;
+    }
 
-    void getAuthenticatedLandingRoute(user?.id, user?.roles)
-      .then((route) => {
-        if (active) setDestination(route);
-      })
-      .catch((caught) => {
-        if (active) {
+    const resolveLandingRoute = async () => {
+      try {
+        const route = await getAuthenticatedLandingRoute(
+          user?.id,
+          user?.roles,
+          user?.workspaces,
+        );
+
+        if (!cancelled) {
+          setDestination(route);
+        }
+      } catch (caught) {
+        if (!cancelled) {
           setError(
             caught instanceof Error
               ? caught.message
-              : "Unable to load your profile setup.",
+              : 'Unable to load your profile setup.',
           );
         }
-      });
+      }
+    };
+
+    void resolveLandingRoute();
 
     return () => {
-      active = false;
+      cancelled = true;
     };
-  }, [isAuthenticated, status, user?.id]);
+  }, [
+    isAuthenticated,
+    status,
+    user?.id,
+    user?.roles,
+    user?.workspaces,
+  ]);
 
-  if (status === "loading") {
+  if (status === 'loading') {
     return (
       <View className="flex-1 items-center justify-center bg-paper">
         <FlowLoader full />
@@ -55,8 +88,13 @@ export default function Index() {
   if (error) {
     return (
       <View className="flex-1 justify-center bg-paper px-5">
-        <Text className="mb-4 text-center text-bad">{error}</Text>
-        <Button onPress={() => router.replace("/(app)/profile-setup")}>
+        <Text className="mb-4 text-center text-bad">
+          {error}
+        </Text>
+
+        <Button
+          onPress={() => router.replace('/(app)/profile-setup')}
+        >
           Continue to profile setup
         </Button>
       </View>
@@ -66,10 +104,12 @@ export default function Index() {
   if (!destination) {
     return (
       <View className="flex-1 items-center justify-center bg-paper">
-        <FlowLoader />
+        <ActivityIndicator size="large" />
       </View>
     );
   }
 
-  return <Redirect href={destination as never} />;
+  return (
+    <Redirect href={destination as never} />
+  );
 }

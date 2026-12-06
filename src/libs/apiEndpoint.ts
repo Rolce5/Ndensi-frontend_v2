@@ -20,6 +20,8 @@ export const API_ENDPOINTS = {
     CATEGORIES: "/waste/categories",
     WASTE_REQUESTS: (id: string) => `/waste/listings/${id}/requests`,
     WASTE_REQUEST: (id: string) => `/waste/requests/${id}`,
+    MY_REQUESTS: "/waste/requests/mine",
+    MY_TRANSACTIONS: "/waste/transactions/mine",
     TRANSACTION: (id: string) => `/waste/transactions/${id}`,
     ACCEPT_REQUEST: (id: string) => `/waste/requests/${id}/accept`,
     REJECT_REQUEST: (id: string) => `/waste/requests/${id}/reject`,

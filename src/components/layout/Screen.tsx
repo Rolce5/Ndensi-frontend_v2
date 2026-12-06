@@ -64,7 +64,7 @@ export function Screen({
         {children}
       </ScrollView>
       {footer ? (
-        <View className="shrink-0 space-y-2 border-t border-line bg-white px-4 pb-4 pt-3">
+        <View className="shrink-0 flex gap-2 border-t border-line bg-white px-4 pb-4 pt-3">
           {footer}
         </View>
       ) : null}

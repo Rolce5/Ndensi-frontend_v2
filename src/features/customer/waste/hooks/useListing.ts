@@ -19,7 +19,7 @@ export function useListing(listingId: string) {
   return {
     listing: query.data,
 
-    isLoading: query.isLoading,
+    isLoading: query.isLoading,   
     isFetching: query.isFetching,
     isError: query.isError,
     error: query.error,

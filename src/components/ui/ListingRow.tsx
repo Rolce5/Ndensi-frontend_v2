@@ -2,19 +2,19 @@ import { Icon } from "@/components/ui/Icon";
 import { ModeTag } from "@/components/ui/ModeTag";
 import { Status } from "@/components/ui/Status";
 import type { components } from "@/generated/schema";
-import { num, UNIT_EN } from "@/utils/utils";
+import { catIcon, num, priceLabel, UNIT_EN } from "@/utils/utils";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
-import { catIcon, priceLabel } from "../utils/waste.utils";
-
 type WasteListingResponse = components["schemas"]["WasteListingResponse"];
 
 export function ListingRow({
   l,
   onPress,
+  dist
 }: {
   l: WasteListingResponse;
-  onPress: () => void;
+  onPress?: () => void;
+   dist?: boolean
 }) {
   const { t } = useTranslation();
   const unit = l.quantity?.unit;
@@ -33,7 +33,8 @@ export function ListingRow({
         </Text>
         <Text className="block text-[13px] text-mute">
           {num(l.quantity?.available ?? 0)}{" "}
-          {t(UNIT_EN[unit ?? ""] ?? unit ?? "")}
+          {t(UNIT_EN[unit ?? ""] ?? unit ?? "")} · 
+          {/* {t(l.condition)}{dist && ` · ${l.distanceKm} km`} */}
         </Text>
         <View className="flex-row gap-2 mt-1.5 flex-wrap">
           <ModeTag m={l.transactionMode ?? ""} />

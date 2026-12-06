@@ -1,25 +1,29 @@
 export type ActiveContext = {
   /**
-   * A stable, unique identifier for this context.
-   * Examples: "personal-customer", "org-123-water-provider".
+   * Stable, unique identifier for this selectable context.
    */
   id: string;
 
   /**
-   * Exact role value returned by the backend.
-   * Do not assume role names that the backend has not returned.
+   * Workspace ID sent to the backend.
+   * Undefined for contexts that do not require a workspace header.
+   */
+  workspaceId?: string;
+
+  /**
+   * Whether this context should be selected by default
+   * when no valid saved selection exists.
+   */
+  isDefault?: boolean;
+
+  /**
+   * Exact role value supplied by the backend.
    */
   role: string;
 
-  /**
-   * Optional organization information.
-   */
   organizationId?: string;
   organizationName?: string;
 
-  /**
-   * Display information for the context selector.
-   */
   label: string;
   description?: string;
 };

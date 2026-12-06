@@ -1,13 +1,12 @@
+import type { components } from "@/generated/schema";
+
 export type AuthStatus =
   | 'loading'
   | 'authenticated'
   | 'unauthenticated'
   | 'error';
 
-export type LoginResponse = {
-  access_token: string;
-  refresh_token?: string;
-};
+export type LoginResponse = components["schemas"]["AuthResponse"];
 
 export type VerificationType = 'PHONE' | 'EMAIL';
 
@@ -26,32 +25,11 @@ export type RegistrationResponse = {
   message?: string;
 };
 
-export type LoginRequest = {
-  identifier: string;
-  password: string;
-  mfaCode?: string;
-};
+export type LoginRequest = components["schemas"]["LoginRequest"];
 
-export type AuthUser = {
-  id?: string;
-  firstName?: string;
-  lastName?: string;
-  phone?: string;
-  email?: string;
-  status?: string;
-  phoneVerified?: boolean;
-  emailVerified?: boolean;
-  roles?: string[];
-};
+export type AuthUser = components["schemas"]["UserResponse"];
 
-export type AuthResponse = {
-  accessToken?: string;
-  refreshToken?: string;
-  tokenType?: string;
-  accessTokenExpiresAt?: string;
-  refreshTokenExpiresAt?: string;
-  user?: AuthUser;
-};
+export type AuthResponse = components["schemas"]["AuthResponse"];
 
 export type ApiResponse<T> = {
   success?: boolean;

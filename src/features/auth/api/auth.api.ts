@@ -1,12 +1,9 @@
 import { apiClient } from "@/libs/client";
+import type { components } from "@/generated/schema";
 import type {
   RegisterRequest,
   RegistrationResponse,
   LoginRequest,
-  AuthResponse,
-  AuthUser,
-  ApiResponse,
-  LoginResponse,
   VerificationRequest,
   VerificationSendRequest,
   PasswordForgotRequest,
@@ -43,7 +40,9 @@ export const authApi = {
   },
 
   login: async (payload: LoginRequest) => {
-    const { data } = await apiClient.post<ApiResponse<AuthResponse>>(
+    const { data } = await apiClient.post<
+      components["schemas"]["ApiResponseAuthResponse"]
+    >(
       API_ENDPOINTS.AUTH.LOGIN,
       payload,
     );
@@ -56,8 +55,10 @@ export const authApi = {
   },
 
   getCurrentUser: async () => {
-    const { data } = await apiClient.get<ApiResponse<AuthUser>>(
-      '/user/me',
+    const { data } = await apiClient.get<
+      components["schemas"]["ApiResponseUserResponse"]
+    >(
+      API_ENDPOINTS.AUTH.ME,
     );
 
     if (!data.data) {

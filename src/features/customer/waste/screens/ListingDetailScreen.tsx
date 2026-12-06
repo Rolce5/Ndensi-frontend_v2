@@ -11,7 +11,7 @@ import { List } from "@/components/ui/List";
 import { ModeTag } from "@/components/ui/ModeTag";
 import { Row } from "@/components/ui/Row";
 import { Status } from "@/components/ui/Status";
-import { num, UNIT_EN } from "@/utils/utils";
+import { catIcon, catName, priceLabel, num, UNIT_EN } from "@/utils/utils";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,7 +20,6 @@ import { useListing } from "../hooks/useListing";
 import { useUpdateWasteListing } from "../hooks/useUpdateWasteListing";
 import { useWasteListingRequests } from "../hooks/useWasteListingRequests";
 import { WasteListingStatus, WasteTransactionMode } from "../types";
-import { catIcon, catName, priceLabel } from "../utils/waste.utils";
 
 export default function ListingDetail() {
   const { t } = useTranslation();

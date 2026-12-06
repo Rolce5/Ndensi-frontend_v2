@@ -1,14 +1,17 @@
-
 import React, {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { queryClient } from '@/libs/query-client';
+import { setActiveWorkspaceId } from '@/libs/workspace-session';
 
 import type { ActiveContext } from '../types/active-context.types';
 
@@ -28,16 +31,7 @@ const ActiveContextContext =
 
 type ActiveContextProviderProps = {
   children: React.ReactNode;
-
-  /**
-   * The authenticated user's stable ID.
-   * Context preferences are stored separately per user.
-   */
   userId: string | null;
-
-  /**
-   * Contexts already resolved from authorized backend data.
-   */
   contexts: ActiveContext[];
 };
 
@@ -51,105 +45,236 @@ export function ActiveContextProvider({
   const [activeContextId, setActiveContextId] = useState<string | null>(null);
   const [isReady, setIsReady] = useState(false);
 
+  /**
+   * Serialize operations that modify the selected context and
+   * the persisted workspace ID.
+   *
+   * This prevents a delayed restoration operation from overwriting
+   * a newer workspace selection.
+   */
+  const operationQueue = useRef<Promise<void>>(Promise.resolve());
+
+  const enqueueOperation = useCallback(
+    <T,>(operation: () => Promise<T>): Promise<T> => {
+      const nextOperation = operationQueue.current.then(
+        operation,
+        operation,
+      );
+
+      operationQueue.current = nextOperation.then(
+        () => undefined,
+        () => undefined,
+      );
+
+      return nextOperation;
+    },
+    [],
+  );
+
   const storageKey = userId
     ? `${STORAGE_PREFIX}/${userId}`
     : null;
 
   /**
-   * Restore the previously selected context for this user.
+   * Restore the saved context whenever the authenticated user
+   * or available contexts change.
    */
   useEffect(() => {
     let cancelled = false;
 
-    async function restoreContext() {
-      setIsReady(false);
-      setActiveContextId(null);
+    setIsReady(false);
+    setActiveContextId(null);
 
-      if (!storageKey) {
-        setIsReady(true);
-        return;
-      }
-
+    const restoreContext = async () => {
       try {
-        const savedId = await AsyncStorage.getItem(storageKey);
+        await enqueueOperation(async () => {
+          // Stop requests using the previous context.
+          await queryClient.cancelQueries();
 
-        if (cancelled) return;
+          // Remove cached data from the previous context/user.
+          queryClient.clear();
 
-        const savedContextExists = contexts.some(
-          (context) => context.id === savedId,
+          // Clear the previous workspace before restoring another.
+          await setActiveWorkspaceId(null);
+
+          if (cancelled) {
+            return;
+          }
+
+          if (!storageKey) {
+            return;
+          }
+
+          let savedContextId: string | null = null;
+
+          try {
+            savedContextId = await AsyncStorage.getItem(storageKey);
+          } catch (error) {
+            console.warn(
+              'Unable to read the saved active context:',
+              error,
+            );
+          }
+
+          if (cancelled) {
+            return;
+          }
+
+          const savedContext = contexts.find(
+            (context) => context.id === savedContextId,
+          );
+
+          const defaultContext =
+            savedContext ??
+            contexts.find((context) => context.isDefault) ??
+            (contexts.length === 1 ? contexts[0] : null);
+
+          if (!defaultContext) {
+            return;
+          }
+
+          await setActiveWorkspaceId(
+            defaultContext.workspaceId ?? null,
+          );
+
+          if (cancelled) {
+            return;
+          }
+
+          setActiveContextId(defaultContext.id);
+
+          try {
+            await AsyncStorage.setItem(
+              storageKey,
+              defaultContext.id,
+            );
+          } catch (error) {
+            console.warn(
+              'Unable to persist the restored active context:',
+              error,
+            );
+          }
+        });
+      } catch (error) {
+        console.error(
+          'Failed to restore active context:',
+          error,
         );
 
-        if (savedId && savedContextExists) {
-          setActiveContextId(savedId);
-        } else if (contexts.length === 1) {
-          // Automatically select when only one authorized context exists.
-          setActiveContextId(contexts[0].id);
+        if (!cancelled) {
+          try {
+            await enqueueOperation(() =>
+              setActiveWorkspaceId(null),
+            );
+          } catch (clearError) {
+            console.error(
+              'Failed to clear the workspace session:',
+              clearError,
+            );
+          }
         }
-      } catch (error) {
-        console.error('Failed to restore active context:', error);
       } finally {
         if (!cancelled) {
           setIsReady(true);
         }
       }
-    }
+    };
 
-    restoreContext();
+    void restoreContext();
 
     return () => {
       cancelled = true;
     };
-  }, [storageKey, contexts]);
+  }, [storageKey, contexts, enqueueOperation]);
 
   /**
-   * Persist the selected context.
+   * Resolve the active context from its ID.
    */
-  useEffect(() => {
-    if (!isReady || !storageKey) return;
-
-    async function persistContext() {
-      try {
-        if (activeContextId) {
-          await AsyncStorage.setItem(storageKey!, activeContextId);
-        } else {
-          await AsyncStorage.removeItem(storageKey!);
-        }
-      } catch (error) {
-        console.error('Failed to persist active context:', error);
-      }
-    }
-
-    persistContext();
-  }, [activeContextId, isReady, storageKey]);
-
   const activeContext = useMemo(
     () =>
-      contexts.find((context) => context.id === activeContextId) ?? null,
+      contexts.find(
+        (context) => context.id === activeContextId,
+      ) ?? null,
     [contexts, activeContextId],
   );
 
   /**
    * Select an available context.
-   * A context not present in availableContexts cannot be selected.
    */
   const setActiveContext = useCallback(
     async (contextId: string) => {
-      const exists = contexts.some(
+      if (!isReady) {
+        throw new Error(
+          'The active context is still being initialized.',
+        );
+      }
+
+      const selectedContext = contexts.find(
         (context) => context.id === contextId,
       );
 
-      if (!exists) {
-        throw new Error('You are not authorized to access this context.');
+      if (!selectedContext) {
+        throw new Error(
+          'You are not authorized to access this context.',
+        );
       }
 
-      setActiveContextId(contextId);
+      await enqueueOperation(async () => {
+        await queryClient.cancelQueries();
+
+        // Update the workspace session first.
+        await setActiveWorkspaceId(
+          selectedContext.workspaceId ?? null,
+        );
+
+        // Persist the selected context for this user.
+        if (storageKey) {
+          try {
+            await AsyncStorage.setItem(
+              storageKey,
+              selectedContext.id,
+            );
+          } catch (error) {
+            console.warn(
+              'Unable to persist the active context:',
+              error,
+            );
+          }
+        }
+
+        // Remove data belonging to the previous context.
+        queryClient.clear();
+
+        // Publish the new active context.
+        setActiveContextId(selectedContext.id);
+      });
     },
-    [contexts],
+    [
+      contexts,
+      storageKey,
+      isReady,
+      enqueueOperation,
+    ],
   );
 
+  /**
+   * Clear the active context and workspace session.
+   */
   const clearActiveContext = useCallback(async () => {
-    setActiveContextId(null);
-  }, []);
+    await enqueueOperation(async () => {
+      await queryClient.cancelQueries();
+
+      if (storageKey) {
+        await AsyncStorage.removeItem(storageKey);
+      }
+
+      await setActiveWorkspaceId(null);
+
+      queryClient.clear();
+
+      setActiveContextId(null);
+    });
+  }, [storageKey, enqueueOperation]);
 
   const value = useMemo<ActiveContextContextValue>(
     () => ({
@@ -176,9 +301,6 @@ export function ActiveContextProvider({
   );
 }
 
-/**
- * Access the currently selected workspace context.
- */
 export function useActiveContext() {
   const context = useContext(ActiveContextContext);
 

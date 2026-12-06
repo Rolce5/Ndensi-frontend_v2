@@ -122,6 +122,8 @@ export function Select({
         index={0}
         snapPoints={snapPoints}
         enablePanDownToClose
+          enableDynamicSizing={false}
+
         backdropComponent={renderBackdrop}
         handleIndicatorStyle={{
           backgroundColor: '#cbd5ce',

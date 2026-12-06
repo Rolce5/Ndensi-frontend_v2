@@ -3,7 +3,7 @@ import { wasteRequestApi } from "../api/waste-request.api";
 
 export function useWasteListingRequests(listingId: string) {
   const query = useQuery({
-    queryKey: ["waste-listings-request", listingId],
+    queryKey: ["waste-listing-requests", listingId],
 
     queryFn: () => wasteRequestApi.listingRequests(listingId!),
 

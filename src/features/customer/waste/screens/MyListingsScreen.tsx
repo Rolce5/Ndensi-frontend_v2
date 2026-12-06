@@ -7,8 +7,8 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { ListingRow } from "../components/ListingRow";
 import { useUserWasteListings } from "../hooks/useUserWasteListings";
+import { ListingRow } from "@/components/ui/ListingRow";
 
 export default function MyListings() {
   const { t } = useTranslation();

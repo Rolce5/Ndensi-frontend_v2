@@ -26,7 +26,7 @@ import type { components } from "@/generated/schema";
 import { cn } from "@/utils/cn";
 import { fmt } from "@/utils/formatAmount";
 import { createIdempotencyKey } from "@/utils/idempotency";
-import { num, UNIT_EN } from "@/utils/utils";
+import { catIcon, catName, CONDITIONS, num, UNIT_EN } from "@/utils/utils";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -37,7 +37,6 @@ import { useListing } from "../hooks/useListing";
 import { useUpdateWasteListing } from "../hooks/useUpdateWasteListing";
 import { useWasteCategories } from "../hooks/useWasteCategories";
 import { TransactionMode, UpdateWasteListingPayload, WasteUnit } from "../types";
-import { catIcon, catName, CONDITIONS } from "../utils/waste.utils";
 
 type WasteListingResponse = components["schemas"]["WasteListingResponse"];
 

@@ -1,3 +1,5 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import {
     createContext,
     PropsWithChildren,
@@ -16,6 +18,7 @@ import {
 import { setAuthFailureHandler } from "@/libs/client";
 import { queryClient } from "@/libs/query-client";
 import { tokenStorage } from "@/libs/token-storage";
+import { setActiveWorkspaceId } from "@/libs/workspace-session";
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -31,6 +34,74 @@ type AuthContextValue = {
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+const LOGIN_WORKSPACES_STORAGE_PREFIX = "@ndensi/login-workspaces";
+
+function getLoginWorkspacesStorageKey(userId: string) {
+  return `${LOGIN_WORKSPACES_STORAGE_PREFIX}/${userId}`;
+}
+
+async function getStoredWorkspaces(
+  userId: string | undefined,
+): Promise<AuthUser["workspaces"]> {
+  if (!userId) return undefined;
+
+  const savedWorkspaces = await AsyncStorage.getItem(
+    getLoginWorkspacesStorageKey(userId),
+  );
+  if (!savedWorkspaces) return undefined;
+
+  const parsed: unknown = JSON.parse(savedWorkspaces);
+  if (!Array.isArray(parsed)) {
+    throw new Error("Stored workspace data is invalid.");
+  }
+
+  return parsed.flatMap((workspace): NonNullable<AuthUser["workspaces"]> => {
+    if (
+      typeof workspace !== "object" ||
+      workspace === null ||
+      !("id" in workspace) ||
+      typeof workspace.id !== "string" ||
+      !("type" in workspace) ||
+      typeof workspace.type !== "string"
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        id: workspace.id,
+        type: workspace.type,
+        status:
+          "status" in workspace && typeof workspace.status === "string"
+            ? workspace.status
+            : undefined,
+        organizationId:
+          "organizationId" in workspace &&
+          typeof workspace.organizationId === "string"
+            ? workspace.organizationId
+            : undefined,
+      },
+    ];
+  });
+}
+
+async function storeWorkspaces(
+  userId: string | undefined,
+  workspaces: AuthUser["workspaces"],
+) {
+  if (!userId || workspaces === undefined) return;
+
+  await AsyncStorage.setItem(
+    getLoginWorkspacesStorageKey(userId),
+    JSON.stringify(workspaces),
+  );
+}
+
+async function removeStoredWorkspaces(userId: string | undefined) {
+  if (!userId) return;
+
+  await AsyncStorage.removeItem(getLoginWorkspacesStorageKey(userId));
+}
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -60,8 +131,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
       // Validate the session by retrieving the current user.
       const currentUser = await authApi.getCurrentUser();
+      const workspaces =
+        currentUser.workspaces ??
+        (await getStoredWorkspaces(currentUser.id));
+      await storeWorkspaces(currentUser.id, workspaces);
 
-      setUser(currentUser);
+      setUser({ ...currentUser, workspaces });
       setStatus("authenticated");
     } catch (error) {
       const isUnauthorized =
@@ -69,6 +144,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
       if (isUnauthorized) {
         await tokenStorage.clearTokens();
+        await setActiveWorkspaceId(null);
         setUser(null);
         setStatus("unauthenticated");
         return;
@@ -92,6 +168,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const signIn = useCallback(async (payload: LoginRequest) => {
     try {
       setInitializationError(null);
+      await setActiveWorkspaceId(null);
 
       const response = await authApi.login(payload);
 
@@ -104,17 +181,29 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
       // Retrieve the authenticated user's profile.
       const currentUser = await authApi.getCurrentUser();
+      const loginUser = response.user;
+      const workspaces =
+        loginUser?.workspaces ??
+        currentUser.workspaces ??
+        (await getStoredWorkspaces(currentUser.id));
+      const authenticatedUser: AuthUser = {
+        ...currentUser,
+        roles: loginUser?.roles ?? currentUser.roles,
+        workspaces,
+      };
+      await storeWorkspaces(authenticatedUser.id, workspaces);
 
-      setUser(currentUser);
+      setUser(authenticatedUser);
       setStatus("authenticated");
 
       // Remove any stale cached data from a previous session.
       await queryClient.cancelQueries();
       queryClient.clear();
 
-      return currentUser;
+      return authenticatedUser;
     } catch (error) {
       await tokenStorage.clearTokens();
+      await setActiveWorkspaceId(null);
 
       setUser(null);
       setStatus("unauthenticated");
@@ -125,16 +214,26 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const refreshCurrentUser = useCallback(async () => {
     const currentUser = await authApi.getCurrentUser();
-    setUser(currentUser);
+    const updatedUser = {
+      ...currentUser,
+      workspaces:
+        currentUser.workspaces ??
+        user?.workspaces ??
+        (await getStoredWorkspaces(currentUser.id)),
+    };
+    await storeWorkspaces(updatedUser.id, updatedUser.workspaces);
+    setUser(updatedUser);
     setStatus("authenticated");
-    return currentUser;
-  }, []);
+    return updatedUser;
+  }, [user]);
 
   /**
    * Sign out locally and clear cached server data.
    */
   const signOut = useCallback(async () => {
     await tokenStorage.clearTokens();
+    await setActiveWorkspaceId(null);
+    await removeStoredWorkspaces(user?.id);
 
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -142,13 +241,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setUser(null);
     setInitializationError(null);
     setStatus("unauthenticated");
-  }, []);
+  }, [user?.id]);
 
   /**
    * Initialize authentication once when the provider mounts.
    */
   useEffect(() => {
-    setAuthFailureHandler(() => {
+    setAuthFailureHandler(async () => {
+      await setActiveWorkspaceId(null);
+      await removeStoredWorkspaces(user?.id);
       setUser(null);
       setInitializationError(null);
       setStatus("unauthenticated");
@@ -157,7 +258,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     void Promise.resolve().then(initialize);
 
     return () => setAuthFailureHandler(null);
-  }, [initialize]);
+  }, [initialize, user?.id]);
 
   const value: AuthContextValue = {
     user,
